@@ -1,0 +1,5 @@
+# Zero external dependency needed for core PoC, unittest, AST audit, & server_stdlib.py (Python 3.10+)
+# Optional packages below are only required if running the FastAPI/Uvicorn adapter (poc_siakad/main.py):
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pydantic>=2.7.0

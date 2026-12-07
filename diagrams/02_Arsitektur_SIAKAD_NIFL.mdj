@@ -1,0 +1,445 @@
+{
+  "_type": "Project",
+  "_id": "PROJ_SIAKAD_NIFL",
+  "name": "SIAKAD NIFL \u2014 Redesain Arsitektur KRS (Kelompok 2 ADPL UNISNU)",
+  "ownedElements": [
+    {
+      "_type": "UMLModel",
+      "_id": "MODEL_MAIN",
+      "name": "Arsitektur IEEE 42010 & David Parnas",
+      "ownedElements": [
+        {
+          "_type": "UMLComponentDiagram",
+          "_id": "DIAG_COMPONENT",
+          "name": "01. Component Diagram (Provided & Required Interfaces)",
+          "ownedViews": [
+            {
+              "_type": "UMLComponentView",
+              "_id": "V_GW",
+              "model": {
+                "$ref": "C_GW"
+              },
+              "left": 80,
+              "top": 60,
+              "width": 190,
+              "height": 70
+            },
+            {
+              "_type": "UMLComponentView",
+              "_id": "V_SSO",
+              "model": {
+                "$ref": "C_SSO"
+              },
+              "left": 380,
+              "top": 60,
+              "width": 190,
+              "height": 70
+            },
+            {
+              "_type": "UMLComponentView",
+              "_id": "V_FAC",
+              "model": {
+                "$ref": "C_FAC"
+              },
+              "left": 80,
+              "top": 190,
+              "width": 210,
+              "height": 75
+            },
+            {
+              "_type": "UMLComponentView",
+              "_id": "V_KRS",
+              "model": {
+                "$ref": "C_KRS"
+              },
+              "left": 80,
+              "top": 325,
+              "width": 190,
+              "height": 70
+            },
+            {
+              "_type": "UMLComponentView",
+              "_id": "V_SCH",
+              "model": {
+                "$ref": "C_SCH"
+              },
+              "left": 330,
+              "top": 325,
+              "width": 190,
+              "height": 70
+            },
+            {
+              "_type": "UMLComponentView",
+              "_id": "V_BIL",
+              "model": {
+                "$ref": "C_BIL"
+              },
+              "left": 580,
+              "top": 325,
+              "width": 190,
+              "height": 70
+            },
+            {
+              "_type": "UMLComponentView",
+              "_id": "V_REP",
+              "model": {
+                "$ref": "C_REP"
+              },
+              "left": 80,
+              "top": 460,
+              "width": 230,
+              "height": 75
+            },
+            {
+              "_type": "UMLComponentView",
+              "_id": "V_BUS",
+              "model": {
+                "$ref": "C_BUS"
+              },
+              "left": 450,
+              "top": 460,
+              "width": 220,
+              "height": 75
+            }
+          ]
+        },
+        {
+          "_type": "UMLDeploymentDiagram",
+          "_id": "DIAG_DEPLOY",
+          "name": "02. Deployment Diagram (15.000 Concurrent Users)",
+          "ownedViews": [
+            {
+              "_type": "UMLNodeView",
+              "_id": "VN_CLI",
+              "model": {
+                "$ref": "N_CLI"
+              },
+              "left": 60,
+              "top": 120,
+              "width": 190,
+              "height": 90
+            },
+            {
+              "_type": "UMLNodeView",
+              "_id": "VN_GW",
+              "model": {
+                "$ref": "N_GW"
+              },
+              "left": 310,
+              "top": 120,
+              "width": 200,
+              "height": 90
+            },
+            {
+              "_type": "UMLNodeView",
+              "_id": "VN_APP",
+              "model": {
+                "$ref": "N_APP"
+              },
+              "left": 570,
+              "top": 60,
+              "width": 220,
+              "height": 95
+            },
+            {
+              "_type": "UMLNodeView",
+              "_id": "VN_RED",
+              "model": {
+                "$ref": "N_RED"
+              },
+              "left": 570,
+              "top": 200,
+              "width": 220,
+              "height": 95
+            },
+            {
+              "_type": "UMLNodeView",
+              "_id": "VN_DB",
+              "model": {
+                "$ref": "N_DB"
+              },
+              "left": 850,
+              "top": 120,
+              "width": 210,
+              "height": 100
+            }
+          ]
+        },
+        {
+          "_type": "UMLInterface",
+          "_id": "IF_AUTH",
+          "name": "IAuthVerifier"
+        },
+        {
+          "_type": "UMLInterface",
+          "_id": "IF_FAC",
+          "name": "IKRSFacade"
+        },
+        {
+          "_type": "UMLInterface",
+          "_id": "IF_ENR",
+          "name": "IEnrollmentService"
+        },
+        {
+          "_type": "UMLInterface",
+          "_id": "IF_SCH",
+          "name": "IScheduleQuery"
+        },
+        {
+          "_type": "UMLInterface",
+          "_id": "IF_ELIG",
+          "name": "IEligibilityCache"
+        },
+        {
+          "_type": "UMLInterface",
+          "_id": "IF_REPO",
+          "name": "IKRSRepository"
+        },
+        {
+          "_type": "UMLInterface",
+          "_id": "IF_PUB",
+          "name": "IEventPublisher"
+        },
+        {
+          "_type": "UMLComponent",
+          "_id": "C_GW",
+          "name": "APIGateway",
+          "ownedElements": [
+            {
+              "_type": "UMLDependency",
+              "_id": "D_GW_AUTH",
+              "name": "Required",
+              "source": {
+                "$ref": "C_GW"
+              },
+              "target": {
+                "$ref": "IF_AUTH"
+              }
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "D_GW_FAC",
+              "name": "Required",
+              "source": {
+                "$ref": "C_GW"
+              },
+              "target": {
+                "$ref": "IF_FAC"
+              }
+            }
+          ]
+        },
+        {
+          "_type": "UMLComponent",
+          "_id": "C_SSO",
+          "name": "JWTAuthSSOAdapter",
+          "ownedElements": [
+            {
+              "_type": "UMLInterfaceRealization",
+              "_id": "R_SSO",
+              "source": {
+                "$ref": "C_SSO"
+              },
+              "target": {
+                "$ref": "IF_AUTH"
+              }
+            }
+          ]
+        },
+        {
+          "_type": "UMLComponent",
+          "_id": "C_FAC",
+          "name": "KRSOrchestrationFacade",
+          "stereotype": "Facade",
+          "ownedElements": [
+            {
+              "_type": "UMLInterfaceRealization",
+              "_id": "R_FAC",
+              "source": {
+                "$ref": "C_FAC"
+              },
+              "target": {
+                "$ref": "IF_FAC"
+              }
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "D_FAC_KRS",
+              "source": {
+                "$ref": "C_FAC"
+              },
+              "target": {
+                "$ref": "IF_ENR"
+              }
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "D_FAC_SCH",
+              "source": {
+                "$ref": "C_FAC"
+              },
+              "target": {
+                "$ref": "IF_SCH"
+              }
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "D_FAC_ELIG",
+              "source": {
+                "$ref": "C_FAC"
+              },
+              "target": {
+                "$ref": "IF_ELIG"
+              }
+            }
+          ]
+        },
+        {
+          "_type": "UMLComponent",
+          "_id": "C_KRS",
+          "name": "KRSService",
+          "stereotype": "HighCohesion",
+          "ownedElements": [
+            {
+              "_type": "UMLInterfaceRealization",
+              "_id": "R_KRS",
+              "source": {
+                "$ref": "C_KRS"
+              },
+              "target": {
+                "$ref": "IF_ENR"
+              }
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "D_KRS_REP",
+              "source": {
+                "$ref": "C_KRS"
+              },
+              "target": {
+                "$ref": "IF_REPO"
+              }
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "D_KRS_PUB",
+              "source": {
+                "$ref": "C_KRS"
+              },
+              "target": {
+                "$ref": "IF_PUB"
+              }
+            }
+          ]
+        },
+        {
+          "_type": "UMLComponent",
+          "_id": "C_SCH",
+          "name": "ScheduleService",
+          "stereotype": "HighCohesion",
+          "ownedElements": [
+            {
+              "_type": "UMLInterfaceRealization",
+              "_id": "R_SCH",
+              "source": {
+                "$ref": "C_SCH"
+              },
+              "target": {
+                "$ref": "IF_SCH"
+              }
+            }
+          ]
+        },
+        {
+          "_type": "UMLComponent",
+          "_id": "C_BIL",
+          "name": "BillingUKTService",
+          "stereotype": "LowCoupling",
+          "ownedElements": [
+            {
+              "_type": "UMLInterfaceRealization",
+              "_id": "R_BIL",
+              "source": {
+                "$ref": "C_BIL"
+              },
+              "target": {
+                "$ref": "IF_ELIG"
+              }
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "D_BIL_PUB",
+              "source": {
+                "$ref": "C_BIL"
+              },
+              "target": {
+                "$ref": "IF_PUB"
+              }
+            }
+          ]
+        },
+        {
+          "_type": "UMLComponent",
+          "_id": "C_REP",
+          "name": "KRSRepository (Atomic Lock)",
+          "stereotype": "InformationHiding",
+          "ownedElements": [
+            {
+              "_type": "UMLInterfaceRealization",
+              "_id": "R_REP",
+              "source": {
+                "$ref": "C_REP"
+              },
+              "target": {
+                "$ref": "IF_REPO"
+              }
+            }
+          ]
+        },
+        {
+          "_type": "UMLComponent",
+          "_id": "C_BUS",
+          "name": "DomainEventBus",
+          "stereotype": "Observer",
+          "ownedElements": [
+            {
+              "_type": "UMLInterfaceRealization",
+              "_id": "R_BUS",
+              "source": {
+                "$ref": "C_BUS"
+              },
+              "target": {
+                "$ref": "IF_PUB"
+              }
+            }
+          ]
+        },
+        {
+          "_type": "UMLNode",
+          "_id": "N_CLI",
+          "name": "Client Devices (15.000 Users)"
+        },
+        {
+          "_type": "UMLNode",
+          "_id": "N_GW",
+          "name": "API Gateway & Load Balancer (JWT)"
+        },
+        {
+          "_type": "UMLNode",
+          "_id": "N_APP",
+          "name": "Auto-Scaling KRS API Cluster"
+        },
+        {
+          "_type": "UMLNode",
+          "_id": "N_RED",
+          "name": "Redis Cache & Distributed Lock"
+        },
+        {
+          "_type": "UMLNode",
+          "_id": "N_DB",
+          "name": "Isolated DB-per-Module (KRS/UKT/Jadwal)"
+        }
+      ]
+    }
+  ]
+}
