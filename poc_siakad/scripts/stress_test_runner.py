@@ -1,11 +1,19 @@
-"""Zero-dependency async HTTP/1.1 stress test runner verifying NFR-01 & NFR-02."""
+"""[PENGUJIAN BEBAN] Stress Test Runner Async HTTP/1.1 (3.000 Req / 80 VU).
+
+Memverifikasi secara empiris:
+  - NFR-01 : Throughput >= 300 RPS
+  - NFR-02 : Latency P95 <= 1.500 ms & 0% Error HTTP 500/504
+  - NFR-04 : Zero Race Condition pada TIF304-A (enrolled=5 / capacity=5)
+
+Jalankan: python -m poc_siakad.scripts.stress_test_runner http://127.0.0.1:8000
+"""
 
 import asyncio
+from collections import Counter
 import json
 import math
 import sys
 import time
-from collections import Counter
 from urllib.parse import urlparse
 
 
@@ -17,7 +25,7 @@ def percentile(sorted_values: list[float], pct: float) -> float:
 
 
 class KeepAliveHTTPClient:
-    """Minimal async HTTP/1.1 keep-alive client over stdlib asyncio streams."""
+    """Klien HTTP/1.1 keep-alive ringan berbasis asyncio stdlib."""
 
     def __init__(self, host: str, port: int) -> None:
         self.host = host
@@ -86,6 +94,9 @@ async def run_load_test(
     port = parsed.port or 8000
 
     setup_client = KeepAliveHTTPClient(host, port)
+    # Reset state sebelum pengujian agar selalu bersih & konsisten saat direkam live
+    await setup_client.request("POST", "/api/v1/demo/reset", body={})
+
     tokens: list[str] = []
     for idx in range(50):
         status, data = await setup_client.request(
@@ -94,7 +105,7 @@ async def run_load_test(
             body={"user_id": f"LOAD-{idx:03d}", "role": "student", "full_name": f"Load {idx}"},
         )
         if status != 200:
-            raise RuntimeError(f"Failed to issue token: {status} {data}")
+            raise RuntimeError(f"Gagal menerbitkan token: {status} {data}")
         tokens.append(data["access_token"])
 
     queue: asyncio.Queue[int] = asyncio.Queue()
@@ -140,7 +151,7 @@ async def run_load_test(
     p99 = percentile(latencies_ms, 99)
     max_ms = latencies_ms[-1] if latencies_ms else 0.0
 
-    print("=== SIAKAD KRS Stress Test Report ===")
+    print("=== SIAKAD NIFL Stress Test Report (Kelompok 2 ADPL) ===")
     print(f"Total Requests   : {total_requests}")
     print(f"Concurrency (VU) : {concurrency}")
     print(f"Total Duration   : {duration_s:.3f} s")

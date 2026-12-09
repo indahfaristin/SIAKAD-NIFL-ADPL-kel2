@@ -1,12 +1,13 @@
-"""Abstract Provided/Required Interfaces enforcing David Parnas's Information Hiding.
+"""[LAYER 1 — CONTRACTS] Provided & Required Interfaces (IEEE 42010 & David Parnas).
 
-Each module exposes only these stable contracts so internal schemas (SQL tables,
-cache structure, or token library details) can evolve without breaking consumers.
+Pilar David Parnas : Information Hiding (Pilar #1) & Dependency Inversion
+Fungsi             : Memisahkan kontrak antarmuka (Lollipop/Socket) dari implementasi konkret.
+                     Perubahan database SQLite/PostgreSQL atau algoritma cache tidak merusak servis.
 """
 
 from typing import Protocol
 
-from poc_siakad.domain_models import (
+from poc_siakad.contracts.domain_models import (
     CourseClass,
     DomainEvent,
     EnrollmentRecord,
@@ -16,7 +17,7 @@ from poc_siakad.domain_models import (
 
 
 class IAuthVerifier(Protocol):
-    """Provided by AuthSSOAdapter; Required by API Gateway."""
+    """Provided oleh middleware/auth_sso.py | Required oleh API Gateway."""
 
     def issue_token(self, user_id: str, role: str, full_name: str) -> str: ...
 
@@ -24,13 +25,13 @@ class IAuthVerifier(Protocol):
 
 
 class IEventSubscriber(Protocol):
-    """Observer contract for decoupled domain event consumers."""
+    """Kontrak Observer untuk penerima event asinkron (Low Coupling)."""
 
     async def handle(self, event: DomainEvent) -> None: ...
 
 
 class IEventPublisher(Protocol):
-    """Provided by DomainEventBus; Required by KRSService & BillingUKTService."""
+    """Provided oleh observer/event_bus.py | Required oleh KRSService & Billing."""
 
     def subscribe(self, event_name: str, subscriber: IEventSubscriber) -> None: ...
 
@@ -38,7 +39,7 @@ class IEventPublisher(Protocol):
 
 
 class IKRSRepository(Protocol):
-    """Repository contract hiding internal DB tables/locking details."""
+    """Provided oleh repository/krs_repository.py | Menyembunyikan tabel SQL & Lock."""
 
     async def get_class(self, class_id: str) -> CourseClass | None: ...
 
@@ -46,13 +47,17 @@ class IKRSRepository(Protocol):
 
     async def list_student_enrollments(self, student_id: str) -> list[EnrollmentRecord]: ...
 
+    async def list_all_enrollments(self) -> dict[str, list[EnrollmentRecord]]: ...
+
     async def reserve_seat_atomic(self, student_id: str, class_id: str) -> CourseClass: ...
+
+    async def release_seat_atomic(self, student_id: str, class_id: str) -> CourseClass: ...
 
     async def approve_student_krs(self, student_id: str) -> int: ...
 
 
 class IEligibilityCache(Protocol):
-    """Provided by BillingEligibilityCache; Required by KRSOrchestrationFacade."""
+    """Provided oleh BillingEligibilityCache | Required oleh KRSOrchestrationFacade."""
 
     def get_eligibility(self, student_id: str) -> StudentEligibility | None: ...
 
@@ -60,9 +65,9 @@ class IEligibilityCache(Protocol):
 
 
 class IScheduleQuery(Protocol):
-    """Provided by ScheduleService; Required by KRSOrchestrationFacade."""
+    """Provided oleh ScheduleService | Required oleh KRSOrchestrationFacade."""
 
-    async def get_catalog(self) -> list[CourseClass]: ...
+    async def get_catalog(self) -> tuple[list[CourseClass], str]: ...
 
     async def ensure_no_conflict(
         self, student_id: str, target_class: CourseClass, max_credits: int
@@ -70,18 +75,24 @@ class IScheduleQuery(Protocol):
 
 
 class IEnrollmentService(Protocol):
-    """Provided by KRSService; Required by KRSOrchestrationFacade."""
+    """Provided oleh KRSService | Required oleh KRSOrchestrationFacade."""
 
     async def enroll_student(self, student_id: str, class_id: str) -> dict: ...
+
+    async def drop_student(self, student_id: str, class_id: str) -> dict: ...
 
     async def approve_krs(self, student_id: str, advisor_id: str) -> dict: ...
 
 
 class IKRSFacade(Protocol):
-    """Single entry-point contract consumed by Web & Mobile clients via API Gateway."""
+    """Pintu masuk tunggal (Facade Pattern) bagi klien Web Desktop & Mobile."""
 
-    async def get_catalog(self) -> list[dict]: ...
+    async def get_catalog(self) -> dict: ...
+
+    async def get_student_krs(self, student_id: str) -> dict: ...
 
     async def enroll_class(self, claims: TokenClaims, class_id: str) -> dict: ...
+
+    async def drop_class(self, claims: TokenClaims, class_id: str) -> dict: ...
 
     async def approve_krs(self, claims: TokenClaims, student_id: str) -> dict: ...

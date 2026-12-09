@@ -1,7 +1,8 @@
-"""OAuth2 / JWT SSO Authentication adapter implementing IAuthVerifier.
+"""[LAYER 2 — MIDDLEWARE] OAuth2 / JWT HS256 SSO Authentication & RBAC Guard.
 
-Uses PyJWT when available and falls back to a standard RFC 7519 HS256
-implementation via Python stdlib (hmac + hashlib) so PoC tests work offline too.
+Kebutuhan SRS      : FR-01 & NFR-03 (Security — OAuth2/JWT + Role-Based Access Control)
+Provided Interface : IAuthVerifier
+Pilar David Parnas : High Cohesion & Information Hiding (rahasia kriptografi terisolasi di sini)
 """
 
 import base64
@@ -10,7 +11,7 @@ import hmac
 import json
 import time
 
-from poc_siakad.domain_models import TokenClaims, UnauthorizedError, UserRole
+from poc_siakad.contracts.domain_models import TokenClaims, UnauthorizedError, UserRole
 
 
 def _b64url_encode(raw: bytes) -> str:
@@ -23,30 +24,30 @@ def _b64url_decode(data: str) -> bytes:
 
 
 class JWTAuthSSOAdapter:
-    """Issues and verifies JWT Bearer tokens simulating SIAKAD UNS SSO (NFR-03)."""
+    """Menerbitkan dan memverifikasi JWT Bearer Token standar RFC 7519 (HS256)."""
 
     def __init__(
         self,
-        secret_key: str = "siakad-uns-adpl-poc-secret-key-2026",
+        secret_key: str = "siakad-nifl-adpl-kelompok2-secret-2026",
         algorithm: str = "HS256",
         ttl_minutes: int = 120,
     ) -> None:
         if algorithm != "HS256":
-            raise ValueError("Only HS256 is supported in this PoC.")
+            raise ValueError("PoC ini menggunakan tanda tangan standar HS256.")
         self._secret_bytes = secret_key.encode("utf-8")
         self._algorithm = algorithm
         self._ttl_seconds = ttl_minutes * 60
 
     def _sign(self, signing_input: bytes) -> str:
-        sig = hmac.new(self._secret_bytes, signing_input, hashlib.sha256).digest()
-        return _b64url_encode(sig)
+        signature = hmac.new(self._secret_bytes, signing_input, hashlib.sha256).digest()
+        return _b64url_encode(signature)
 
     def issue_token(self, user_id: str, role: str, full_name: str) -> str:
-        """Create a signed RFC 7519 HS256 JWT containing user identity and RBAC role."""
+        """Membuat token JWT HS256 berisi identitas pengguna dan peran RBAC."""
         try:
             validated_role = UserRole(role)
         except ValueError as exc:
-            raise UnauthorizedError(f"Role SSO tidak dikenal: {role}") from exc
+            raise UnauthorizedError(f"Peran SSO tidak dikenal: {role}") from exc
 
         now = int(time.time())
         header = {"alg": self._algorithm, "typ": "JWT"}
@@ -63,19 +64,19 @@ class JWTAuthSSOAdapter:
         return f"{h_b64}.{p_b64}.{self._sign(signing_input)}"
 
     def verify_token(self, token: str) -> TokenClaims:
-        """Decode and validate a signed HS256 JWT Bearer token."""
+        """Memvalidasi tanda tangan kriptografis dan masa berlaku token JWT."""
         try:
             parts = token.split(".")
             if len(parts) != 3:
-                raise ValueError("Malformed JWT")
+                raise ValueError("Format JWT tidak valid")
             h_b64, p_b64, s_b64 = parts
             expected_sig = self._sign(f"{h_b64}.{p_b64}".encode("ascii"))
             if not hmac.compare_digest(s_b64, expected_sig):
-                raise ValueError("Invalid JWT signature")
+                raise ValueError("Tanda tangan JWT tidak cocok")
 
             payload = json.loads(_b64url_decode(p_b64).decode("utf-8"))
             if int(payload["exp"]) < int(time.time()):
-                raise ValueError("Expired JWT")
+                raise ValueError("Token JWT kedaluwarsa")
 
             return TokenClaims(
                 user_id=str(payload["sub"]),

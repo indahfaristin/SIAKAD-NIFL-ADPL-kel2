@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIAKAD NIFL — Portal Pengisian KRS Serentak (PoC Live Kelompok 2)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">NIFL</div>
+        <div>
+          <div class="brand-title">SIAKAD NIFL <span class="tag-pill">PoC Live</span></div>
+          <div class="brand-sub">Portal KRS Serentak • IEEE 42010 &amp; 3 Pilar Parnas • Kelompok 2 UNISNU</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="account-picker">
+          <label for="accountSelect">SSO Akun (JWT):</label>
+          <select id="accountSelect">
+            <option value="M0521001|student|Nadia Kusuma Putri">M0521001 — Nadia Kusuma Putri (Mahasiswa • Lunas UKT)</option>
+            <option value="M0521002|student|Budi Santoso">M0521002 — Budi Santoso (Mahasiswa • Belum UKT)</option>
+            <option value="PA01|advisor|Dr. Teguh Tamrin, M.Kom.">PA01 — Dr. Teguh Tamrin (Dosen PA • RBAC Advisor)</option>
+          </select>
+        </div>
+        <button id="btnTheme" class="btn btn-ghost" title="Ganti Light / Obsidian Dark Mode">🌙 Dark</button>
+        <button id="btnReset" class="btn btn-outline-danger" title="Reset seluruh kuota & demo">↺ Reset Demo</button>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="nav-tab active" data-tab="krs">📚 Pengisian KRS &amp; Katalog</button>
+      <button class="nav-tab" data-tab="race">⚡ Simulasi Anti-Race (50 VU)</button>
+      <button class="nav-tab" data-tab="advisor">🎓 Portal Dosen PA &amp; Kartu KRS</button>
+      <button class="nav-tab" data-tab="events">🛰️ Live Event Bus &amp; Arsitektur</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- LIVE API / HTTP FEEDBACK BANNER -->
+    <div id="alertBanner" class="alert hidden" role="status">
+      <div class="alert-left">
+        <span id="alertCode" class="http-badge">HTTP 200</span>
+        <div>
+          <strong id="alertTitle">Status</strong>
+          <p id="alertMsg"></p>
+        </div>
+      </div>
+      <div id="alertActions" class="alert-actions"></div>
+    </div>
+
+    <!-- KPI STRIP -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Pengguna Aktif (JWT HS256)</span>
+        <strong id="kpiUser" class="kpi-val">—</strong>
+        <span id="kpiRole" class="kpi-sub">Role: —</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Status UKT (Eligibility Cache)</span>
+        <strong id="kpiUkt" class="kpi-val">—</strong>
+        <div id="kpiUktAction" class="kpi-sub">Tersinkron asinkron via UKTPaidEvent</div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Beban SKS &amp; Status KRS</span>
+        <strong id="kpiSks" class="kpi-val">0 / 24 SKS</strong>
+        <span id="kpiKrsStatus" class="kpi-sub">Status: EMPTY</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Katalog Read-Cache &amp; Latensi</span>
+        <strong id="kpiCache" class="kpi-val">CACHE_HIT</strong>
+        <span id="kpiLatency" class="kpi-sub">Respons terakhir: — ms</span>
+      </div>
+    </section>
+
+    <!-- TAB 1: PENGISIAN KRS & KATALOG -->
+    <section id="tab-krs" class="tab-panel active">
+      <div class="split-layout">
+        <!-- Left: Course Catalog -->
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Katalog Mata Kuliah &amp; Sisa Kuota Real-Time</h2>
+              <p class="muted">Dilayani via <code>GET /api/v1/krs/catalog</code> (<code>ScheduleService</code> Cache-Aside) • Lock per-kelas saat ambil</p>
+            </div>
+            <button id="btnRefreshCatalog" class="btn btn-sm btn-ghost">↻ Refresh</button>
+          </div>
+          <div id="catalogList" class="catalog-grid"></div>
+        </div>
+
+        <!-- Right: My Draft KRS -->
+        <div class="card sticky-panel">
+          <div class="card-head">
+            <div>
+              <h2>Draft KRS Saya</h2>
+              <p id="myKrsSubtitle" class="muted">Daftar mata kuliah yang sudah diambil</p>
+            </div>
+            <span id="myStatusBadge" class="status-pill pill-muted">EMPTY</span>
+          </div>
+
+          <div class="sks-bar-wrap">
+            <div class="sks-bar-top">
+              <span>Progres Pengambilan SKS</span>
+              <strong id="sksProgressLabel">0 / 24 SKS</strong>
+            </div>
+            <div class="progress-track">
+              <div id="sksProgressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="myEnrollments" class="enrollment-list"></div>
+
+          <div class="jwt-box">
+            <div class="jwt-box-title">🔐 Token SSO JWT Aktif (Header Authorization Bearer)</div>
+            <code id="jwtPreview" class="jwt-code">—</code>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SIMULASI ANTI-RACE CONDITION -->
+    <section id="tab-race" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>⚡ Simulasi Live Anti-Race Condition (PROB-02 &amp; NFR-04)</h2>
+            <p class="muted">Tembakkan <strong>50 mahasiswa paralel secara bersamaan</strong> untuk memperebutkan tepat <strong>5 kursi</strong> kelas <code>TIF304-A</code> (Keamanan Sistem Informasi). Membuktikan kuota tidak pernah jebol (<code>enrolled &lt;= capacity</code>).</p>
+          </div>
+          <div class="btn-row">
+            <button id="btnRunRace" class="btn btn-crimson">🚀 Jalankan 50 VU Race Test</button>
+            <button id="btnResetRace" class="btn btn-ghost">↺ Reset Kuota</button>
+          </div>
+        </div>
+
+        <div class="race-grid">
+          <div class="metric-tile">
+            <span>Berhasil Masuk (HTTP 201)</span>
+            <strong id="raceOk" class="txt-success">—</strong>
+            <small>Target: Tepat 5 kursi</small>
+          </div>
+          <div class="metric-tile">
+            <span>Ditolak Valid (HTTP 409)</span>
+            <strong id="race409" class="txt-warn">—</strong>
+            <small>Target: 45 penolakan QUOTA_FULL</small>
+          </div>
+          <div class="metric-tile">
+            <span>Error Server (500 / 504)</span>
+            <strong id="race5xx" class="txt-indigo">—</strong>
+            <small>Target: 0% Timeout</small>
+          </div>
+          <div class="metric-tile">
+            <span>Kebocoran Kuota (Overbook)</span>
+            <strong id="raceOverbook" class="txt-crimson">—</strong>
+            <small id="raceVerdict">Menunggu simulasi...</small>
+          </div>
+        </div>
+
+        <div class="info-strip">
+          <strong>Cara Kerja Atomic Guard di <code>repository/krs_repository.py</code>:</strong>
+          Setiap permintaan <code>POST /api/v1/krs/enroll</code> dieksekusi di dalam <code>asyncio.Lock</code> per-kelas (dan pada <code>SQLiteKRSRepository</code> memakai kueri atomik <code>UPDATE course_classes SET enrolled = enrolled + 1 WHERE class_id = ? AND enrolled &lt; capacity</code>). Untuk uji skala besar <strong>3.000 request / 80 VU</strong>, jalankan <code>python -m poc_siakad.scripts.stress_test_runner</code> di terminal VS Code.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PORTAL DOSEN PA & KARTU KRS -->
+    <section id="tab-advisor" class="tab-panel">
+      <div class="split-layout">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>🎓 Antrean Validasi KRS — Portal Dosen PA</h2>
+              <p class="muted">Dilindungi RBAC <code>role=advisor</code> (<code>POST /api/v1/krs/{nim}/approve</code>). Coba klik saat login Mahasiswa untuk melihat penolakan <code>HTTP 403</code>, lalu ganti ke akun <strong>Dosen PA</strong>!</p>
+            </div>
+            <button id="btnRefreshAdvisor" class="btn btn-sm btn-ghost">↻ Refresh</button>
+          </div>
+          <div id="advisorQueue" class="advisor-list"></div>
+        </div>
+
+        <div class="card krs-sheet" id="krsCardPreview">
+          <div class="card-head">
+            <div>
+              <h2>📄 Pratinjau Kartu KRS Resmi</h2>
+              <p class="muted">Aktif siap cetak setelah disetujui Dosen PA (<code>KRSApprovedEvent</code>)</p>
+            </div>
+            <button id="btnPrintKrs" class="btn btn-sm btn-indigo">🖨️ Cetak A4</button>
+          </div>
+          <div id="krsPrintBody" class="krs-print-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: LIVE EVENT BUS & ARCHITECTURE MAP -->
+    <section id="tab-events" class="tab-panel">
+      <div class="split-layout">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>🛰️ Live DomainEventBus Stream (Observer Pattern)</h2>
+              <p class="muted">Membuktikan <strong>Parnas Pillar #3 (Low Coupling)</strong>: <code>UKTPaidEvent</code>, <code>KRSEnrolledEvent</code>, <code>KRSDroppedEvent</code>, dan <code>KRSApprovedEvent</code>.</p>
+            </div>
+            <button id="btnRefreshEvents" class="btn btn-sm btn-ghost">↻ Refresh</button>
+          </div>
+          <div id="eventLogList" class="event-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>🏗️ Peta Struktur Folder PoC (1:1 Component Diagram)</h2>
+              <p class="muted">Struktur kode <code>poc_siakad/</code> di VS Code mencerminkan langsung arsitektur IEEE 42010</p>
+            </div>
+          </div>
+          <div class="arch-list">
+            <div class="arch-item"><span class="arch-dir">contracts/</span><span>Provided &amp; Required Interfaces + Domain Models (<em>Information Hiding</em>)</span></div>
+            <div class="arch-item"><span class="arch-dir">middleware/</span><span>OAuth2 / JWT HS256 &amp; RBAC Guard (<code>NFR-03</code>)</span></div>
+            <div class="arch-item"><span class="arch-dir">facade/</span><span><strong>Facade Pattern</strong> — <code>KRSOrchestrationFacade</code> pintu tunggal Web &amp; Mobile</span></div>
+            <div class="arch-item"><span class="arch-dir">domain/</span><span><strong>High Cohesion</strong> — <code>ScheduleService</code> (Cache), <code>KRSService</code>, <code>BillingEligibilityCache</code></span></div>
+            <div class="arch-item"><span class="arch-dir">repository/</span><span><strong>Repository Pattern</strong> — Per-Class Lock &amp; SQLite Atomic SQL Update (<code>NFR-04</code>)</span></div>
+            <div class="arch-item"><span class="arch-dir">observer/</span><span><strong>Observer Pattern</strong> — <code>DomainEventBus</code> + 3 Subscriber asinkron (<code>Low Coupling</code>)</span></div>
+            <div class="arch-item"><span class="arch-dir">api/</span><span>DI Composition Root (<code>container.py</code>) + Async HTTP/1.1 &amp; FastAPI Server</span></div>
+            <div class="arch-item"><span class="arch-dir">frontend/</span><span>Portal Web Interaktif SIAKAD NIFL (Desktop/Mobile Responsive + Dark Mode)</span></div>
+            <div class="arch-item"><span class="arch-dir">tests/ &amp; scripts/</span><span>5 Automated Unit Tests, Stress Test (5.000+ RPS), Grafana k6, &amp; AST Audit</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    SIAKAD NIFL — Proyek Akhir PjBL ADPL (24TIF301) • Kelompok 2 Teknik Informatika UNISNU Jepara
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

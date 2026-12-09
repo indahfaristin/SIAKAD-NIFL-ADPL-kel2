@@ -1,4 +1,8 @@
-"""Domain models and structured exceptions for the SIAKAD KRS PoC."""
+"""[LAYER 1 — CONTRACTS] Entitas Domain & Exception Terstruktur SIAKAD NIFL.
+
+Pilar David Parnas : Information Hiding & High Cohesion
+Ketergantungan     : 0 (Murni standar library Python — Zero Internal Coupling)
+"""
 
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -7,14 +11,14 @@ from typing import Any
 
 
 class UserRole(str, Enum):
-    """Supported SSO roles for RBAC authorization."""
+    """Peran RBAC yang diizinkan pada SSO SIAKAD NIFL (NFR-03)."""
 
     STUDENT = "student"
     ADVISOR = "advisor"
 
 
 class KRSStatus(str, Enum):
-    """Lifecycle states of a student's KRS submission."""
+    """Siklus hidup pengisian KRS mahasiswa."""
 
     DRAFT = "DRAFT"
     SUBMITTED = "SUBMITTED"
@@ -23,7 +27,7 @@ class KRSStatus(str, Enum):
 
 @dataclass(frozen=True)
 class TokenClaims:
-    """Verified OAuth2/JWT claims extracted from an SSO token."""
+    """Klaim identitas terverifikasi dari token OAuth2 / JWT HS256."""
 
     user_id: str
     role: UserRole
@@ -32,7 +36,7 @@ class TokenClaims:
 
 @dataclass(frozen=True)
 class CourseClass:
-    """Course class schedule and capacity metadata."""
+    """Entitas mata kuliah, jadwal perkuliahan, dan kapasitas kuota kelas."""
 
     class_id: str
     course_code: str
@@ -43,13 +47,19 @@ class CourseClass:
     end_hour: int
     capacity: int
     enrolled: int = 0
+    lecturer: str = "Tim Dosen Informatika"
+    room: str = "Gedung FST"
 
     @property
     def remaining_quota(self) -> int:
         return max(0, self.capacity - self.enrolled)
 
+    @property
+    def schedule_label(self) -> str:
+        return f"{self.day}, {self.start_hour:02d}:00–{self.end_hour:02d}:00"
+
     def overlaps_with(self, other: "CourseClass") -> bool:
-        """Return True when two classes occur on the same day with overlapping hours."""
+        """Bernilai True jika dua kelas berada pada hari sama dengan jam bertabrakan."""
         return (
             self.day == other.day
             and self.start_hour < other.end_hour
@@ -59,7 +69,7 @@ class CourseClass:
 
 @dataclass(frozen=True)
 class StudentEligibility:
-    """Cached academic & UKT herregistrasi eligibility (decoupled from Billing DB)."""
+    """Proyeksi lokal status UKT & batas SKS (terpisah penuh dari DB Billing)."""
 
     student_id: str
     ukt_paid: bool
@@ -68,7 +78,7 @@ class StudentEligibility:
 
 @dataclass
 class EnrollmentRecord:
-    """Persisted KRS enrollment entry for a student and class."""
+    """Catatan kelas yang diambil mahasiswa pada semester berjalan."""
 
     student_id: str
     class_id: str
@@ -80,7 +90,7 @@ class EnrollmentRecord:
 
 @dataclass(frozen=True)
 class DomainEvent:
-    """Event payload dispatched through the Observer Pattern event bus."""
+    """Payload event asinkron untuk Observer Pattern (DomainEventBus)."""
 
     event_name: str
     payload: dict[str, Any]
@@ -89,30 +99,38 @@ class DomainEvent:
     )
 
 
+# ---------------------------------------------------------------------------
+# Exception Domain Terstruktur (Dipetakan Otomatis ke Kode Status HTTP)
+# ---------------------------------------------------------------------------
 class DomainError(Exception):
-    """Base domain exception mapped cleanly to HTTP status codes."""
+    """Induk exception domain yang dipetakan bersih ke HTTP status code."""
 
-    def __init__(self, message: str, status_code: int = 400) -> None:
+    def __init__(self, message: str, status_code: int = 400, code: str = "DOMAIN_ERROR") -> None:
         super().__init__(message)
         self.message = message
         self.status_code = status_code
+        self.code = code
 
 
 class UnauthorizedError(DomainError):
     def __init__(self, message: str = "Token SSO tidak valid atau kedaluwarsa.") -> None:
-        super().__init__(message, status_code=401)
+        super().__init__(message, status_code=401, code="UNAUTHORIZED")
 
 
 class ForbiddenError(DomainError):
     def __init__(self, message: str = "Akses ditolak atau UKT belum herregistrasi.") -> None:
-        super().__init__(message, status_code=403)
+        super().__init__(message, status_code=403, code="FORBIDDEN")
 
 
 class NotFoundError(DomainError):
     def __init__(self, message: str = "Data kelas atau mahasiswa tidak ditemukan.") -> None:
-        super().__init__(message, status_code=404)
+        super().__init__(message, status_code=404, code="NOT_FOUND")
 
 
 class ConflictError(DomainError):
-    def __init__(self, message: str = "Kuota kelas penuh atau jadwal bentrok.") -> None:
-        super().__init__(message, status_code=409)
+    def __init__(
+        self,
+        message: str = "Kuota kelas penuh atau jadwal bentrok.",
+        code: str = "CONFLICT",
+    ) -> None:
+        super().__init__(message, status_code=409, code=code)

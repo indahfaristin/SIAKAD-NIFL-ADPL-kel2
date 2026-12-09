@@ -29,54 +29,73 @@ Proyek ini menyelesaikan tiga kegagalan arsitektural pada portal KRS konvensiona
 
 ![IEEE 42010 Component Diagram](diagrams/fig1_component.png)
 
-### Struktur Modul Kode (`poc_siakad/` — 10 Modul, 1.144 LOC)
+### Struktur Folder Arsitektur (`poc_siakad/` — 1:1 Component Diagram + Live Web Portal)
 
-| File | Peran Arsitektur & Design Pattern | Coupling |
+```text
+poc_siakad/
+├── contracts/       # Provided & Required Interfaces + Domain Models (Parnas Information Hiding)
+├── middleware/      # OAuth2 / JWT HS256 & RBAC Guard (NFR-03)
+├── facade/          # Facade Pattern — KRSOrchestrationFacade (Pintu tunggal Web & Mobile)
+├── domain/          # High Cohesion — ScheduleService (Cache), KRSService, BillingEligibilityCache
+├── repository/      # Repository Pattern — Per-Class Atomic Lock & SQLite SQL Atomic Update
+├── observer/        # Observer Pattern — DomainEventBus & 3 Subscriber asinkron (Low Coupling)
+├── api/             # DI Composition Root (container.py) + Async HTTP/1.1 & FastAPI Server
+├── frontend/        # Live Interactive Web Portal SIAKAD NIFL (Desktop/Mobile + Dark Mode!)
+├── tests/           # 5 Automated Unit & Concurrency Tests (termasuk SQLite Swap & 50-VU Race)
+├── scripts/         # Stress Test Runner (3.000 Req / 80 VU), Grafana k6, & AST Coupling Audit
+└── run_demo.py      # 1-Perintah Launcher -> http://127.0.0.1:8000
+```
+
+| Layer / File | Peran Arsitektur & Design Pattern | Coupling |
 | :--- | :--- | :---: |
-| `poc_siakad/domain_models.py` | Entitas domain & exception HTTP terstruktur (`401`, `403`, `404`, `409`) | `0` |
-| `poc_siakad/interfaces.py` | Kontrak abstrak **Provided/Required Interfaces** (*Information Hiding*) | `1` |
-| `poc_siakad/auth_sso.py` | **OAuth2 / JWT HS256** & otorisasi RBAC (`student`, `advisor`) | `1` |
-| `poc_siakad/repository.py` | **Repository Pattern** (`InMemoryAtomicKRSRepository` & `SQLiteKRSRepository`) | `1` |
-| `poc_siakad/event_bus.py` | **Observer Pattern** (`DomainEventBus` + 3 subscriber asinkron) | `2` |
-| `poc_siakad/services.py` | **High Cohesion**: `BillingEligibilityCache`, `ScheduleService`, `KRSService` | `2` |
-| `poc_siakad/facade.py` | **Facade Pattern**: `KRSOrchestrationFacade` (pintu tunggal Web & Mobile) | `2` |
-| `poc_siakad/container.py` | *Dependency Injection Composition Root* | `6` |
-| `poc_siakad/main.py` | Adapter REST API **FastAPI** | `2` |
-| `poc_siakad/server_stdlib.py` | Adapter REST API **Async HTTP/1.1 Zero-Dependency** | `2` |
+| `contracts/domain_models.py` | Entitas domain & exception HTTP terstruktur (`401`, `403`, `404`, `409`) | `0` |
+| `contracts/interfaces.py` | Kontrak abstrak **Provided/Required Interfaces** (*Information Hiding*) | `1` |
+| `middleware/auth_sso.py` | **OAuth2 / JWT HS256** & otorisasi RBAC (`student`, `advisor`) | `1` |
+| `repository/krs_repository.py` | **Repository Pattern** (`InMemoryAtomicKRSRepository` & `SQLiteKRSRepository`) | `1` |
+| `observer/event_bus.py` | **Observer Pattern** (`DomainEventBus` + 3 subscriber asinkron) | `2` |
+| `domain/services.py` | **High Cohesion**: `BillingEligibilityCache`, `ScheduleService`, `KRSService` | `2` |
+| `facade/krs_facade.py` | **Facade Pattern**: `KRSOrchestrationFacade` (pintu tunggal Web & Mobile) | `2` |
+| `api/server.py` & `main_fastapi.py` | Adapter REST API Async HTTP/1.1 (+ Web Portal) & FastAPI | `2` |
+| `api/container.py` | *Dependency Injection Composition Root* | `6` |
 
 ---
 
-## Daftar Endpoint REST API
+## Daftar Endpoint REST API & Live Web Portal
 
 | Method | Endpoint | Auth / Role | Deskripsi |
 | :--- | :--- | :--- | :--- |
+| `GET` | `/` | Public | **Live Web Portal SIAKAD NIFL** (Desktop/Mobile Responsive + Dark Mode) |
 | `POST` | `/api/v1/auth/sso-token` | Public | Menerbitkan token `JWT HS256` SSO |
-| `GET` | `/api/v1/krs/catalog` | Bearer JWT | Mengambil katalog MK & sisa kuota dari *Read-Cache* |
-| `POST` | `/api/v1/krs/enroll` | Bearer JWT (`student`) | Mengambil kelas KRS dengan *Atomic Seat Guard* (`201` / `409`) |
+| `GET` | `/api/v1/krs/catalog` | Public / JWT | Mengambil katalog MK & sisa kuota dari *Read-Cache* |
+| `GET` | `/api/v1/krs/my` | Bearer JWT | Mengambil draft KRS, total SKS, & status UKT mahasiswa |
+| `POST` | `/api/v1/krs/enroll` | Bearer JWT (`student`) | Mengambil kelas KRS dengan *Atomic Seat Guard* (`201` / `403` / `409`) |
+| `POST` | `/api/v1/krs/drop` | Bearer JWT (`student`) | Membatalkan kelas & mengembalikan 1 kursi atomik (`200`) |
 | `POST` | `/api/v1/krs/{student_id}/approve` | Bearer JWT (`advisor`) | Persetujuan KRS oleh Dosen PA (`KRSApprovedEvent`) |
-| `POST` | `/api/v1/billing/events/ukt-paid` | Internal Hook | Simulasi event pelunasan UKT asinkron (`UKTPaidEvent`) |
+| `POST` | `/api/v1/billing/events/ukt-paid` | Event Hook | Simulasi event pelunasan UKT asinkron (`UKTPaidEvent`) |
+| `POST` | `/api/v1/demo/race-test` | Public Demo | Simulasi live 50 VU berebut 5 kursi `TIF304-A` |
 
 ---
 
-## Cara Menjalankan & Mereproduksi Pengujian
+## Cara Menjalankan & Mereproduksi Pengujian (Zero Docker / Zero Dependency!)
 
-Cukup menggunakan **Python 3.10+** (tanpa instalasi paket eksternal apa pun untuk mode stdlib):
+Cukup menggunakan **Python 3.10+**:
 
 ```bash
-# 1. Jalankan Unit Test & Uji Race Condition (50 thread rebutan 5 kursi + SQLite Swap)
+# 1. Jalankan Server REST API + Live Web Portal (Terminal 1)
+python -m poc_siakad.run_demo
+# -> Buka browser ke: http://127.0.0.1:8000
+
+# 2. Jalankan Unit Test & Uji Race Condition (50 VU + SQLite Swap)
 python -m unittest discover -s poc_siakad/tests -v
 
-# 2. Jalankan Audit Kualitas & Coupling Statis (AST)
-python poc_siakad/audit_code.py
+# 3. Jalankan Stress Test 3.000 Request / 80 Concurrent VU (Terminal 2 saat server aktif)
+python -m poc_siakad.scripts.stress_test_runner http://127.0.0.1:8000
 
-# 3. Jalankan Server REST API PoC (Terminal 1)
-python -m poc_siakad.server_stdlib 8000
-
-# 4. Jalankan Stress Test 3.000 Request / 80 Concurrent VU (Terminal 2)
-python poc_siakad/stress_test_runner.py http://127.0.0.1:8000
+# 4. Jalankan Audit Kualitas & Coupling Statis AST (3 Pilar Parnas)
+python -m poc_siakad.scripts.audit_code
 
 # (Opsional) Jika Grafana k6 terpasang:
-k6 run poc_siakad/stress_test_k6.js
+k6 run poc_siakad/scripts/stress_test_k6.js
 ```
 
 ---
