@@ -1,14 +1,13 @@
 """[LAYER 6 — OBSERVER] Domain Event Bus Asinkron (Observer Pattern).
 
 Pilar David Parnas : Low Coupling (Pilar #3)
-Kebutuhan SRS      : PROB-03 & FR-05 (Menghapus ketergantungan sinkron Akademik-UKT-Jadwal)
-Provided Interface : IEventPublisher, IEventSubscriber
+Kebutuhan SRS      : PROB-03 & FR-05
 """
 
 from collections import defaultdict
 
 from poc_siakad.contracts.domain_models import DomainEvent, StudentEligibility
-from poc_siakad.contracts.interfaces import IEligibilityCache, IEventSubscriber
+from poc_siakad.contracts.interfaces import IEligibilityCache, IEventSubscriber, IKRSRepository
 
 
 class DomainEventBus:
@@ -18,11 +17,9 @@ class DomainEventBus:
         self._subscribers: dict[str, list[IEventSubscriber]] = defaultdict(list)
 
     def subscribe(self, event_name: str, subscriber: IEventSubscriber) -> None:
-        """Mendaftarkan observer untuk jenis event tertentu."""
         self._subscribers[event_name].append(subscriber)
 
     async def publish(self, event: DomainEvent) -> None:
-        """Menyebarkan event ke seluruh observer terdaftar tanpa tight coupling."""
         for subscriber in self._subscribers.get(event.event_name, []):
             await subscriber.handle(event)
 
@@ -44,7 +41,7 @@ class BillingSyncObserver:
 
 
 class CatalogInvalidationObserver:
-    """Observer #2: Menghapus cache katalog (Cache-Aside Invalidation) saat kuota berubah."""
+    """Observer #2: Invalidasi cache katalog setiap ada perubahan kuota atau kelas."""
 
     def __init__(self, catalog_cache: dict[str, list | float]) -> None:
         self._catalog_cache = catalog_cache
@@ -54,13 +51,16 @@ class CatalogInvalidationObserver:
 
 
 class AuditLogObserver:
-    """Observer #3: Mencatat seluruh jejak event bisnis untuk audit & tampilan live UI."""
+    """Observer #3: Menyimpan jejak event ke memori & persistensi basis data."""
 
-    def __init__(self, max_history: int = 200) -> None:
+    def __init__(self, repository: IKRSRepository | None = None, max_history: int = 200) -> None:
         self.events: list[DomainEvent] = []
+        self._repository = repository
         self._max_history = max_history
 
     async def handle(self, event: DomainEvent) -> None:
         self.events.append(event)
         if len(self.events) > self._max_history:
             self.events = self.events[-self._max_history :]
+        if self._repository is not None:
+            await self._repository.record_event(event)

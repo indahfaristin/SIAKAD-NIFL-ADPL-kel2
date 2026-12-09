@@ -3,7 +3,7 @@
 Tiga servis kohesif yang terpisah tegas tanggung jawabnya:
   1. BillingEligibilityCache : Proyeksi lokal status UKT (tanpa query sinkron DB Billing)
   2. ScheduleService         : Katalog Read-Through Cache + Cek Bentrok Jadwal & Batas SKS
-  3. KRSService              : Transaksi reservasi kursi atomik, batal kelas, & persetujuan PA
+  3. KRSService              : Transaksi reservasi kursi atomik, ajukan PA, revisi, & persetujuan
 """
 
 import time
@@ -12,6 +12,7 @@ from poc_siakad.contracts.domain_models import (
     ConflictError,
     CourseClass,
     DomainEvent,
+    KRSStatus,
     NotFoundError,
     StudentEligibility,
 )
@@ -19,7 +20,7 @@ from poc_siakad.contracts.interfaces import IEventPublisher, IKRSRepository
 
 
 class BillingEligibilityCache:
-    """Proyeksi baca status herregistrasi/UKT agar modul KRS bebas dari gangguan Billing."""
+    """Proyeksi baca status herregistrasi/UKT agar modul KRS bebas gangguan Billing."""
 
     def __init__(self, default_max_credits: int = 24) -> None:
         self._records: dict[str, StudentEligibility] = {}
@@ -54,8 +55,10 @@ class ScheduleService:
         self._catalog_cache = catalog_cache
         self._cache_ttl_seconds = cache_ttl_seconds
 
+    def invalidate_cache(self) -> None:
+        self._catalog_cache["expires_at"] = 0.0
+
     async def get_catalog(self) -> tuple[list[CourseClass], str]:
-        """Melayani 80% permintaan baca katalog dari cache memori (menghindari beban DB)."""
         now = time.monotonic()
         cached_items = self._catalog_cache.get("items")
         expires_at = float(self._catalog_cache.get("expires_at", 0.0))
@@ -70,8 +73,12 @@ class ScheduleService:
     async def ensure_no_conflict(
         self, student_id: str, target_class: CourseClass, max_credits: int
     ) -> None:
-        """Validasi aturan bisnis: anti-duplikat, anti-bentrok jadwal, dan batas 24 SKS."""
         enrollments = await self._repository.list_student_enrollments(student_id)
+        if enrollments and enrollments[0].status == KRSStatus.APPROVED:
+            raise ConflictError(
+                "KRS Anda sudah disetujui Dosen PA dan terkunci. Hubungi Dosen PA jika perlu revisi.",
+                code="KRS_LOCKED",
+            )
         total_credits = target_class.credits
         for item in enrollments:
             existing = await self._repository.get_class(item.class_id)
@@ -79,20 +86,20 @@ class ScheduleService:
                 continue
             if existing.class_id == target_class.class_id:
                 raise ConflictError(
-                    f"Mahasiswa sudah terdaftar di kelas {target_class.class_id}.",
+                    f"Anda sudah mengambil kelas {target_class.class_id}.",
                     code="ALREADY_ENROLLED",
                 )
             if existing.overlaps_with(target_class):
                 raise ConflictError(
-                    f"Bentrok jadwal! {target_class.class_id} ({target_class.schedule_label}) "
-                    f"bertabrakan dengan {existing.class_id} ({existing.schedule_label}).",
+                    f"Jadwal {target_class.class_id} ({target_class.schedule_label}) "
+                    f"bentrok dengan {existing.class_id} ({existing.schedule_label}).",
                     code="SCHEDULE_CONFLICT",
                 )
             total_credits += existing.credits
 
         if total_credits > max_credits:
             raise ConflictError(
-                f"Total SKS ({total_credits}) melebihi batas maksimal ({max_credits} SKS).",
+                f"Total SKS ({total_credits}) melampaui batas maksimal ({max_credits} SKS).",
                 code="MAX_SKS_EXCEEDED",
             )
 
@@ -152,8 +159,26 @@ class KRSService:
             "remaining_quota": updated_class.remaining_quota,
         }
 
-    async def approve_krs(self, student_id: str, advisor_id: str) -> dict:
-        approved_count = await self._repository.approve_student_krs(student_id)
+    async def submit_krs(self, student_id: str) -> dict:
+        count = await self._repository.update_student_krs_status(
+            student_id=student_id, status=KRSStatus.SUBMITTED
+        )
+        await self._event_bus.publish(
+            DomainEvent(
+                event_name="KRSSubmittedEvent",
+                payload={"student_id": student_id, "submitted_classes": count},
+            )
+        )
+        return {
+            "status": KRSStatus.SUBMITTED.value,
+            "student_id": student_id,
+            "submitted_classes": count,
+        }
+
+    async def approve_krs(self, student_id: str, advisor_id: str, note: str = "") -> dict:
+        approved_count = await self._repository.approve_student_krs(
+            student_id=student_id, advisor_note=note or "KRS disetujui. Selamat menempuh perkuliahan."
+        )
         await self._event_bus.publish(
             DomainEvent(
                 event_name="KRSApprovedEvent",
@@ -161,12 +186,36 @@ class KRSService:
                     "student_id": student_id,
                     "advisor_id": advisor_id,
                     "approved_classes": approved_count,
+                    "note": note,
                 },
             )
         )
         return {
-            "status": "APPROVED",
+            "status": KRSStatus.APPROVED.value,
             "student_id": student_id,
             "advisor_id": advisor_id,
             "approved_classes": approved_count,
+        }
+
+    async def request_revision(self, student_id: str, advisor_id: str, note: str) -> dict:
+        rev_note = note.strip() or "Mohon tinjau kembali beban SKS dan jadwal mata kuliah."
+        count = await self._repository.update_student_krs_status(
+            student_id=student_id, status=KRSStatus.REVISION, advisor_note=rev_note
+        )
+        await self._event_bus.publish(
+            DomainEvent(
+                event_name="KRSRevisionRequestedEvent",
+                payload={
+                    "student_id": student_id,
+                    "advisor_id": advisor_id,
+                    "classes": count,
+                    "note": rev_note,
+                },
+            )
+        )
+        return {
+            "status": KRSStatus.REVISION.value,
+            "student_id": student_id,
+            "advisor_id": advisor_id,
+            "note": rev_note,
         }

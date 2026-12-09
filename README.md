@@ -81,11 +81,16 @@ poc_siakad/
 Cukup menggunakan **Python 3.10+**:
 
 ```bash
-# 1. Jalankan Server REST API + Live Web Portal (Terminal 1)
-python -m poc_siakad.run_demo
+# 1. Jalankan Server Produksi SQLite WAL + Aplikasi Web SIAKAD NIFL (Terminal 1)
+python -m poc_siakad.run_app
 # -> Buka browser ke: http://127.0.0.1:8000
+# Akun SSO Bawaan (PBKDF2-SHA256):
+#   Mahasiswa (Lunas UKT) : 251240001661 / unisnu2026
+#   Mahasiswa (Belum UKT) : M0521002     / unisnu2026
+#   Dosen PA (Validasi)   : PA01         / dosen2026
+#   Admin BAAK / Kaprodi  : ADM01        / admin2026
 
-# 2. Jalankan Unit Test & Uji Race Condition (50 VU + SQLite Swap)
+# 2. Jalankan Unit Test (PBKDF2 Auth, UKT VA, Bentrok 409, Race 50 VU, SQLite Swap)
 python -m unittest discover -s poc_siakad/tests -v
 
 # 3. Jalankan Stress Test 3.000 Request / 80 Concurrent VU (Terminal 2 saat server aktif)

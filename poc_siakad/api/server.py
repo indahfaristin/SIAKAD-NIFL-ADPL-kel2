@@ -1,9 +1,10 @@
-"""[LAYER 7 — API SERVER] Zero-Dependency Async HTTP/1.1 Server + Live Web Portal.
+"""[LAYER 7 — API SERVER] Production Async HTTP/1.1 Server + SIAKAD NIFL Web App.
 
-Melayani secara bersamaan:
-  1. REST API SIAKAD NIFL (/api/v1/*) dengan keep-alive berkecepatan 5.000+ RPS
-  2. Live Interactive Web App SIAKAD NIFL (frontend/index.html, styles.css, app.js)
-     pada http://127.0.0.1:8000 tanpa perlu Docker, Node.js, atau instalasi paket eksternal!
+Fitur Produksi:
+  - Persistensi SQLite WAL (poc_siakad/data/siakad_nifl.db) tahan restart & anti-race
+  - Autentikasi SSO PBKDF2-SHA256 + JWT HS256 + Token Revocation saat Logout
+  - HTTP Security Headers (X-Content-Type-Options, X-Frame-Options, Referrer-Policy)
+  - Keep-alive berkecepatan ribuan RPS tanpa dependensi eksternal
 """
 
 import asyncio
@@ -12,14 +13,15 @@ from http import HTTPStatus
 import json
 from pathlib import Path
 import sys
-import time
 
 from poc_siakad.api.container import ApplicationContainer
 from poc_siakad.contracts.domain_models import (
     DomainError,
     DomainEvent,
+    ForbiddenError,
     TokenClaims,
     UnauthorizedError,
+    UserRole,
 )
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -32,49 +34,19 @@ STATIC_FILES = {
 
 
 class AsyncKRSHTTPApp:
-    """Router HTTP/1.1 keep-alive ringan di atas ApplicationContainer."""
+    """Router HTTP/1.1 keep-alive produksi di atas ApplicationContainer."""
 
     def __init__(self, container: ApplicationContainer | None = None) -> None:
-        self.container = container or ApplicationContainer()
+        self.container = container or ApplicationContainer(use_sqlite=True)
 
-    def _extract_claims(self, headers: dict[str, str]) -> TokenClaims:
+    def _extract_raw_token(self, headers: dict[str, str]) -> str:
         auth_header = headers.get("authorization", "")
         if not auth_header.lower().startswith("bearer "):
             raise UnauthorizedError("Header Authorization: Bearer <token> wajib disertakan.")
-        token = auth_header.split(" ", 1)[1].strip()
-        return self.container.auth.verify_token(token)
+        return auth_header.split(" ", 1)[1].strip()
 
-    async def _run_live_race_demo(self, class_id: str = "TIF304-A", vu_count: int = 50) -> dict:
-        """Menjalankan simulasi balap 50 mahasiswa paralel secara nyata pada kelas target."""
-        t0 = time.perf_counter()
-
-        async def attempt(idx: int) -> int:
-            sid = f"RACE-MHS-{idx:03d}"
-            token = self.container.auth.issue_token(sid, "student", f"Mahasiswa Simulasi {idx}")
-            claims = self.container.auth.verify_token(token)
-            try:
-                await self.container.facade.enroll_class(claims, class_id)
-                return 201
-            except DomainError as exc:
-                return exc.status_code
-
-        statuses = await asyncio.gather(*(attempt(i) for i in range(vu_count)))
-        elapsed_ms = (time.perf_counter() - t0) * 1000.0
-        cls = await self.container.repository.get_class(class_id)
-        enrolled = cls.enrolled if cls else 0
-        capacity = cls.capacity if cls else 0
-        return {
-            "class_id": class_id,
-            "virtual_users": vu_count,
-            "success_201": statuses.count(201),
-            "rejected_409": statuses.count(409),
-            "server_error_5xx": sum(1 for s in statuses if s >= 500),
-            "enrolled": enrolled,
-            "capacity": capacity,
-            "overbooking": max(0, enrolled - capacity),
-            "duration_ms": round(elapsed_ms, 2),
-            "verdict": "PASS" if enrolled <= capacity else "FAIL",
-        }
+    def _extract_claims(self, headers: dict[str, str]) -> TokenClaims:
+        return self.container.auth.verify_token(self._extract_raw_token(headers))
 
     async def dispatch(
         self, method: str, path: str, headers: dict[str, str], body_bytes: bytes
@@ -88,27 +60,42 @@ class AsyncKRSHTTPApp:
             if method == "GET" and path == "/api/v1/health":
                 return 200, {
                     "status": "ok",
-                    "service": "siakad-nifl-krs-poc",
+                    "service": "siakad-nifl-production",
+                    "storage": self.container.repository.__class__.__name__,
                     "architecture": "IEEE 42010 + 3 Pilar David Parnas",
-                    "patterns": ["Facade", "Repository", "Observer", "Cache-Aside", "JWT HS256"],
                 }
 
+            # --- AUTHENTICATION (PBKDF2 + JWT HS256) ---
+            if method == "POST" and path == "/api/v1/auth/login":
+                res = await self.container.facade.authenticate(
+                    identifier=str(body["username"]),
+                    password=str(body["password"]),
+                )
+                return 200, res
+
+            if method == "POST" and path == "/api/v1/auth/logout":
+                token = self._extract_raw_token(headers)
+                self.container.auth.revoke_token(token)
+                return 200, {"status": "LOGGED_OUT"}
+
+            if method == "GET" and path == "/api/v1/auth/me":
+                claims = self._extract_claims(headers)
+                profile = await self.container.facade.get_profile(claims)
+                return 200, {"user": profile}
+
+            # Endpoint penerbit token SSO internal (untuk integrasi k6 / stress test otomatis)
             if method == "POST" and path == "/api/v1/auth/sso-token":
                 token = self.container.auth.issue_token(
                     user_id=str(body["user_id"]),
                     role=str(body.get("role", "student")),
-                    full_name=str(body.get("full_name", "Mahasiswa SIAKAD NIFL")),
+                    full_name=str(body.get("full_name", "Pengguna SSO SIAKAD NIFL")),
                 )
-                claims = self.container.auth.verify_token(token)
-                return 200, {
-                    "access_token": token,
-                    "token_type": "bearer",
-                    "user": {
-                        "user_id": claims.user_id,
-                        "role": claims.role.value,
-                        "full_name": claims.full_name,
-                    },
-                }
+                return 200, {"access_token": token, "token_type": "bearer"}
+
+            # --- BILLING / UKT ---
+            if method == "POST" and path == "/api/v1/billing/pay":
+                claims = self._extract_claims(headers)
+                return 200, await self.container.facade.pay_ukt_invoice(claims)
 
             if method == "POST" and path == "/api/v1/billing/events/ukt-paid":
                 await self.container.event_bus.publish(
@@ -127,6 +114,7 @@ class AsyncKRSHTTPApp:
                     "ukt_paid": bool(body.get("ukt_paid", True)),
                 }
 
+            # --- KRS & CATALOG ---
             if method == "GET" and path == "/api/v1/krs/catalog":
                 return 200, await self.container.facade.get_catalog()
 
@@ -136,48 +124,79 @@ class AsyncKRSHTTPApp:
 
             if method == "POST" and path == "/api/v1/krs/enroll":
                 claims = self._extract_claims(headers)
-                result = await self.container.facade.enroll_class(
+                return 201, await self.container.facade.enroll_class(
                     claims=claims, class_id=str(body["class_id"])
                 )
-                return 201, result
 
             if method == "POST" and path == "/api/v1/krs/drop":
                 claims = self._extract_claims(headers)
-                result = await self.container.facade.drop_class(
+                return 200, await self.container.facade.drop_class(
                     claims=claims, class_id=str(body["class_id"])
                 )
-                return 200, result
+
+            if method == "POST" and path == "/api/v1/krs/submit":
+                claims = self._extract_claims(headers)
+                return 200, await self.container.facade.submit_krs(claims)
+
+            # --- ADVISOR (DOSEN PA) ---
+            if method == "GET" and path == "/api/v1/advisor/students":
+                claims = self._extract_claims(headers)
+                return 200, await self.container.facade.list_advisees_krs(claims)
 
             if method == "POST" and path.startswith("/api/v1/krs/") and path.endswith("/approve"):
                 parts = path.strip("/").split("/")
                 if len(parts) == 5:
                     claims = self._extract_claims(headers)
-                    result = await self.container.facade.approve_krs(
-                        claims=claims, student_id=parts[3]
+                    return 200, await self.container.facade.approve_krs(
+                        claims=claims,
+                        student_id=parts[3],
+                        note=str(body.get("note", "")),
                     )
-                    return 200, result
+
+            if method == "POST" and path.startswith("/api/v1/krs/") and path.endswith("/revision"):
+                parts = path.strip("/").split("/")
+                if len(parts) == 5:
+                    claims = self._extract_claims(headers)
+                    return 200, await self.container.facade.request_revision(
+                        claims=claims,
+                        student_id=parts[3],
+                        note=str(body.get("note", "")),
+                    )
+
+            # --- ADMIN / KAPRODI ---
+            if method == "POST" and path == "/api/v1/admin/classes":
+                claims = self._extract_claims(headers)
+                return 201, await self.container.facade.admin_create_class(claims, body)
+
+            if method == "PATCH" and path.startswith("/api/v1/admin/classes/"):
+                parts = path.strip("/").split("/")
+                if len(parts) == 5:
+                    claims = self._extract_claims(headers)
+                    return 200, await self.container.facade.admin_update_capacity(
+                        claims=claims,
+                        class_id=parts[4],
+                        new_capacity=int(body["capacity"]),
+                    )
+
+            if method == "POST" and path == "/api/v1/admin/cache/flush":
+                claims = self._extract_claims(headers)
+                if claims.role != UserRole.ADMIN:
+                    raise ForbiddenError("Hanya Admin yang dapat membersihkan Read-Cache.")
+                self.container.schedule_service.invalidate_cache()
+                return 200, {"status": "CACHE_FLUSHED"}
 
             if method == "GET" and path == "/api/v1/system/events":
-                all_enr = await self.container.repository.list_all_enrollments()
-                student_summaries = []
-                for sid in sorted(all_enr.keys()):
-                    if not sid.startswith("RACE-MHS-") and not sid.startswith("LOAD-"):
-                        student_summaries.append(await self.container.facade.get_student_krs(sid))
-                recent = [asdict(ev) for ev in reversed(self.container.audit_observer.events[-25:])]
-                return 200, {"events": recent, "student_submissions": student_summaries}
-
-            if method == "POST" and path == "/api/v1/demo/race-test":
-                class_id = str(body.get("class_id", "TIF304-A"))
-                vu = min(200, max(5, int(body.get("virtual_users", 50))))
-                return 200, await self._run_live_race_demo(class_id=class_id, vu_count=vu)
-
-            if method == "POST" and path == "/api/v1/demo/reset":
-                self.container.reset_demo_state()
-                return 200, {"status": "RESET_OK", "message": "Data kelas & event berhasil direset."}
+                claims = self._extract_claims(headers)
+                if claims.role not in (UserRole.ADMIN, UserRole.ADVISOR):
+                    raise ForbiddenError("Log audit sistem hanya tersedia untuk Admin & Dosen PA.")
+                events = await self.container.repository.list_recent_events(limit=35)
+                return 200, {"events": [asdict(ev) for ev in events]}
 
             return 404, {"detail": "Endpoint tidak ditemukan."}
         except KeyError as exc:
-            return 422, {"detail": f"Field wajib tidak ada: {exc}"}
+            return 422, {"detail": f"Field wajib belum diisi: {exc}"}
+        except ValueError as exc:
+            return 422, {"detail": f"Format nilai tidak valid: {exc}"}
         except DomainError as exc:
             return exc.status_code, {"detail": exc.message, "code": exc.code}
 
@@ -210,15 +229,16 @@ class AsyncKRSHTTPApp:
                     await reader.readexactly(content_length) if content_length > 0 else b""
                 )
 
-                # Layani berkas statis frontend Web Portal SIAKAD NIFL
+                cache_hdr = "no-store"
                 if method == "GET" and path in STATIC_FILES:
                     fname, content_type = STATIC_FILES[path]
                     fpath = FRONTEND_DIR / fname
                     if fpath.exists():
                         resp_body = fpath.read_bytes()
                         status_code = 200
+                        cache_hdr = "no-cache"
                     else:
-                        resp_body = b"Frontend asset not found"
+                        resp_body = b"Asset not found"
                         content_type = "text/plain; charset=utf-8"
                         status_code = 404
                 else:
@@ -233,6 +253,10 @@ class AsyncKRSHTTPApp:
                     f"HTTP/1.1 {status_code} {reason}\r\n"
                     f"Content-Type: {content_type}\r\n"
                     f"Content-Length: {len(resp_body)}\r\n"
+                    f"Cache-Control: {cache_hdr}\r\n"
+                    f"X-Content-Type-Options: nosniff\r\n"
+                    f"X-Frame-Options: DENY\r\n"
+                    f"Referrer-Policy: no-referrer\r\n"
                     f"Connection: {conn_hdr}\r\n\r\n"
                 ).encode("ascii")
                 writer.write(header_bytes + resp_body)
@@ -249,15 +273,16 @@ class AsyncKRSHTTPApp:
                 pass
 
 
-async def serve(host: str = "127.0.0.1", port: int = 8000) -> None:
-    app = AsyncKRSHTTPApp()
+async def serve(host: str = "127.0.0.1", port: int = 8000, use_sqlite: bool = True) -> None:
+    app = AsyncKRSHTTPApp(ApplicationContainer(use_sqlite=use_sqlite))
     server = await asyncio.start_server(app.handle_client, host, port, backlog=512)
-    print("=" * 66, flush=True)
-    print("  SIAKAD NIFL — Portal Pengisian KRS Serentak (Kelompok 2 ADPL)", flush=True)
-    print(f"  Live Web Portal : http://{host}:{port}", flush=True)
-    print(f"  REST API Health : http://{host}:{port}/api/v1/health", flush=True)
-    print("  Tekan Ctrl+C untuk menghentikan server.", flush=True)
-    print("=" * 66, flush=True)
+    print("=" * 68, flush=True)
+    print("  SIAKAD NIFL — Portal Akademik & KRS Serentak (UNISNU Jepara)", flush=True)
+    print(f"  Alamat Aplikasi : http://{host}:{port}", flush=True)
+    print(f"  Basis Data      : {'SQLite WAL Persisten (data/siakad_nifl.db)' if use_sqlite else 'InMemory'}", flush=True)
+    print(f"  Health Check    : http://{host}:{port}/api/v1/health", flush=True)
+    print("  Tekan Ctrl+C untuk menghentikan server dengan aman.", flush=True)
+    print("=" * 68, flush=True)
     async with server:
         await server.serve_forever()
 

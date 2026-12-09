@@ -1,8 +1,4 @@
-"""[LAYER 7 — API ADAPTER OPSIONAL] FastAPI REST Adapter untuk SIAKAD NIFL.
-
-Menyediakan endpoint identik dengan api/server.py apabila FastAPI & Uvicorn terpasang.
-Jalankan: uvicorn poc_siakad.api.main_fastapi:app --host 127.0.0.1 --port 8000
-"""
+"""[LAYER 7 — API ADAPTER OPSIONAL] FastAPI REST Adapter untuk SIAKAD NIFL."""
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel
@@ -16,14 +12,17 @@ from poc_siakad.contracts.domain_models import (
 )
 
 
-class TokenRequest(BaseModel):
-    user_id: str
-    role: str = "student"
-    full_name: str = "Mahasiswa SIAKAD NIFL"
+class LoginRequest(BaseModel):
+    username: str
+    password: str
 
 
 class EnrollRequest(BaseModel):
     class_id: str
+
+
+class NoteRequest(BaseModel):
+    note: str = ""
 
 
 class UKTPaidEventRequest(BaseModel):
@@ -33,8 +32,8 @@ class UKTPaidEventRequest(BaseModel):
 
 
 def create_app(container: ApplicationContainer | None = None) -> FastAPI:
-    ctx = container or ApplicationContainer()
-    app = FastAPI(title="SIAKAD NIFL — Portal KRS PoC (Kelompok 2 ADPL)", version="2.0.0")
+    ctx = container or ApplicationContainer(use_sqlite=True)
+    app = FastAPI(title="SIAKAD NIFL — Portal Akademik & KRS Serentak", version="3.0.0")
     app.state.container = ctx
 
     def get_current_claims(authorization: str | None = Header(default=None)) -> TokenClaims:
@@ -48,24 +47,18 @@ def create_app(container: ApplicationContainer | None = None) -> FastAPI:
 
     @app.get("/api/v1/health")
     async def health() -> dict:
-        return {"status": "ok", "service": "siakad-nifl-krs-poc"}
+        return {"status": "ok", "service": "siakad-nifl-production"}
 
-    @app.post("/api/v1/auth/sso-token")
-    async def issue_sso_token(payload: TokenRequest) -> dict:
+    @app.post("/api/v1/auth/login")
+    async def login(payload: LoginRequest) -> dict:
         try:
-            token = ctx.auth.issue_token(payload.user_id, payload.role, payload.full_name)
-            return {"access_token": token, "token_type": "bearer"}
+            return await ctx.facade.authenticate(payload.username, payload.password)
         except DomainError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
     @app.post("/api/v1/billing/events/ukt-paid")
     async def publish_ukt_event(payload: UKTPaidEventRequest) -> dict:
-        await ctx.event_bus.publish(
-            DomainEvent(
-                event_name="UKTPaidEvent",
-                payload=payload.model_dump(),
-            )
-        )
+        await ctx.event_bus.publish(DomainEvent(event_name="UKTPaidEvent", payload=payload.model_dump()))
         return {"status": "EVENT_PUBLISHED", **payload.model_dump()}
 
     @app.get("/api/v1/krs/catalog")
@@ -79,17 +72,14 @@ def create_app(container: ApplicationContainer | None = None) -> FastAPI:
         except DomainError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
-    @app.post("/api/v1/krs/drop")
-    async def drop(payload: EnrollRequest, claims: TokenClaims = Depends(get_current_claims)) -> dict:
-        try:
-            return await ctx.facade.drop_class(claims=claims, class_id=payload.class_id)
-        except DomainError as exc:
-            raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
-
     @app.post("/api/v1/krs/{student_id}/approve")
-    async def approve(student_id: str, claims: TokenClaims = Depends(get_current_claims)) -> dict:
+    async def approve(
+        student_id: str,
+        payload: NoteRequest = NoteRequest(),
+        claims: TokenClaims = Depends(get_current_claims),
+    ) -> dict:
         try:
-            return await ctx.facade.approve_krs(claims=claims, student_id=student_id)
+            return await ctx.facade.approve_krs(claims=claims, student_id=student_id, note=payload.note)
         except DomainError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 

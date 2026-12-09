@@ -1,9 +1,9 @@
 """[PENGUJIAN BEBAN] Stress Test Runner Async HTTP/1.1 (3.000 Req / 80 VU).
 
-Memverifikasi secara empiris:
+Menguji langsung server produksi SQLite WAL (atau InMemory):
   - NFR-01 : Throughput >= 300 RPS
   - NFR-02 : Latency P95 <= 1.500 ms & 0% Error HTTP 500/504
-  - NFR-04 : Zero Race Condition pada TIF304-A (enrolled=5 / capacity=5)
+  - NFR-04 : Zero Race Condition pada TIF304-A (enrolled <= capacity)
 
 Jalankan: python -m poc_siakad.scripts.stress_test_runner http://127.0.0.1:8000
 """
@@ -92,17 +92,15 @@ async def run_load_test(
     parsed = urlparse(base_url)
     host = parsed.hostname or "127.0.0.1"
     port = parsed.port or 8000
+    run_tag = int(time.time()) % 100000
 
     setup_client = KeepAliveHTTPClient(host, port)
-    # Reset state sebelum pengujian agar selalu bersih & konsisten saat direkam live
-    await setup_client.request("POST", "/api/v1/demo/reset", body={})
-
     tokens: list[str] = []
     for idx in range(50):
         status, data = await setup_client.request(
             "POST",
             "/api/v1/auth/sso-token",
-            body={"user_id": f"LOAD-{idx:03d}", "role": "student", "full_name": f"Load {idx}"},
+            body={"user_id": f"VU{run_tag}-{idx:03d}", "role": "student", "full_name": f"VU {idx}"},
         )
         if status != 200:
             raise RuntimeError(f"Gagal menerbitkan token: {status} {data}")
@@ -151,7 +149,7 @@ async def run_load_test(
     p99 = percentile(latencies_ms, 99)
     max_ms = latencies_ms[-1] if latencies_ms else 0.0
 
-    print("=== SIAKAD NIFL Stress Test Report (Kelompok 2 ADPL) ===")
+    print("=== SIAKAD NIFL Production Stress Test Report ===")
     print(f"Total Requests   : {total_requests}")
     print(f"Concurrency (VU) : {concurrency}")
     print(f"Total Duration   : {duration_s:.3f} s")
