@@ -1,213 +1,753 @@
 {
   "_type": "Project",
   "_id": "PROJ_SIAKAD_NIFL",
-  "name": "SIAKAD NIFL \u2014 Redesain Arsitektur KRS (Kelompok 2 ADPL UNISNU)",
+  "name": "SIAKAD NIFL - Redesain Arsitektur KRS (Kelompok 2 ADPL UNISNU)",
   "ownedElements": [
     {
       "_type": "UMLModel",
       "_id": "MODEL_MAIN",
-      "name": "Arsitektur IEEE 42010 & David Parnas",
+      "_parent": {
+        "$ref": "PROJ_SIAKAD_NIFL"
+      },
+      "name": "Arsitektur IEEE 42010 dan David Parnas",
       "ownedElements": [
         {
           "_type": "UMLComponentDiagram",
           "_id": "DIAG_COMPONENT",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "01. Component Diagram (Provided & Required Interfaces)",
           "ownedViews": [
             {
               "_type": "UMLComponentView",
               "_id": "V_GW",
+              "_parent": {
+                "$ref": "DIAG_COMPONENT"
+              },
               "model": {
                 "$ref": "C_GW"
               },
               "left": 80,
               "top": 60,
-              "width": 190,
-              "height": 70
+              "width": 210,
+              "height": 75,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "V_GW_NC",
+                  "_parent": {
+                    "$ref": "V_GW"
+                  },
+                  "model": {
+                    "$ref": "C_GW"
+                  },
+                  "left": 100,
+                  "top": 65,
+                  "width": 185,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_GW_ST",
+                      "_parent": {
+                        "$ref": "V_GW_NC"
+                      },
+                      "visible": false,
+                      "left": 100,
+                      "top": 65,
+                      "height": 13
+                    },
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_GW_NM",
+                      "_parent": {
+                        "$ref": "V_GW_NC"
+                      },
+                      "left": 100,
+                      "top": 68,
+                      "width": 180,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_type": "UMLComponentView",
               "_id": "V_SSO",
+              "_parent": {
+                "$ref": "DIAG_COMPONENT"
+              },
               "model": {
                 "$ref": "C_SSO"
               },
-              "left": 380,
+              "left": 400,
               "top": 60,
-              "width": 190,
-              "height": 70
+              "width": 210,
+              "height": 75,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "V_SSO_NC",
+                  "_parent": {
+                    "$ref": "V_SSO"
+                  },
+                  "model": {
+                    "$ref": "C_SSO"
+                  },
+                  "left": 420,
+                  "top": 65,
+                  "width": 185,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_SSO_ST",
+                      "_parent": {
+                        "$ref": "V_SSO_NC"
+                      },
+                      "visible": false,
+                      "left": 420,
+                      "top": 65,
+                      "height": 13
+                    },
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_SSO_NM",
+                      "_parent": {
+                        "$ref": "V_SSO_NC"
+                      },
+                      "left": 420,
+                      "top": 68,
+                      "width": 180,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_type": "UMLComponentView",
               "_id": "V_FAC",
+              "_parent": {
+                "$ref": "DIAG_COMPONENT"
+              },
               "model": {
                 "$ref": "C_FAC"
               },
               "left": 80,
-              "top": 190,
-              "width": 210,
-              "height": 75
+              "top": 195,
+              "width": 230,
+              "height": 75,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "V_FAC_NC",
+                  "_parent": {
+                    "$ref": "V_FAC"
+                  },
+                  "model": {
+                    "$ref": "C_FAC"
+                  },
+                  "left": 100,
+                  "top": 200,
+                  "width": 205,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_FAC_ST",
+                      "_parent": {
+                        "$ref": "V_FAC_NC"
+                      },
+                      "visible": false,
+                      "left": 100,
+                      "top": 200,
+                      "height": 13
+                    },
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_FAC_NM",
+                      "_parent": {
+                        "$ref": "V_FAC_NC"
+                      },
+                      "left": 100,
+                      "top": 203,
+                      "width": 200,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_type": "UMLComponentView",
               "_id": "V_KRS",
+              "_parent": {
+                "$ref": "DIAG_COMPONENT"
+              },
               "model": {
                 "$ref": "C_KRS"
               },
               "left": 80,
-              "top": 325,
-              "width": 190,
-              "height": 70
+              "top": 330,
+              "width": 200,
+              "height": 75,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "V_KRS_NC",
+                  "_parent": {
+                    "$ref": "V_KRS"
+                  },
+                  "model": {
+                    "$ref": "C_KRS"
+                  },
+                  "left": 100,
+                  "top": 335,
+                  "width": 175,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_KRS_ST",
+                      "_parent": {
+                        "$ref": "V_KRS_NC"
+                      },
+                      "visible": false,
+                      "left": 100,
+                      "top": 335,
+                      "height": 13
+                    },
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_KRS_NM",
+                      "_parent": {
+                        "$ref": "V_KRS_NC"
+                      },
+                      "left": 100,
+                      "top": 338,
+                      "width": 170,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_type": "UMLComponentView",
               "_id": "V_SCH",
+              "_parent": {
+                "$ref": "DIAG_COMPONENT"
+              },
               "model": {
                 "$ref": "C_SCH"
               },
               "left": 330,
-              "top": 325,
-              "width": 190,
-              "height": 70
+              "top": 330,
+              "width": 200,
+              "height": 75,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "V_SCH_NC",
+                  "_parent": {
+                    "$ref": "V_SCH"
+                  },
+                  "model": {
+                    "$ref": "C_SCH"
+                  },
+                  "left": 350,
+                  "top": 335,
+                  "width": 175,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_SCH_ST",
+                      "_parent": {
+                        "$ref": "V_SCH_NC"
+                      },
+                      "visible": false,
+                      "left": 350,
+                      "top": 335,
+                      "height": 13
+                    },
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_SCH_NM",
+                      "_parent": {
+                        "$ref": "V_SCH_NC"
+                      },
+                      "left": 350,
+                      "top": 338,
+                      "width": 170,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_type": "UMLComponentView",
               "_id": "V_BIL",
+              "_parent": {
+                "$ref": "DIAG_COMPONENT"
+              },
               "model": {
                 "$ref": "C_BIL"
               },
               "left": 580,
-              "top": 325,
-              "width": 190,
-              "height": 70
+              "top": 330,
+              "width": 210,
+              "height": 75,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "V_BIL_NC",
+                  "_parent": {
+                    "$ref": "V_BIL"
+                  },
+                  "model": {
+                    "$ref": "C_BIL"
+                  },
+                  "left": 600,
+                  "top": 335,
+                  "width": 185,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_BIL_ST",
+                      "_parent": {
+                        "$ref": "V_BIL_NC"
+                      },
+                      "visible": false,
+                      "left": 600,
+                      "top": 335,
+                      "height": 13
+                    },
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_BIL_NM",
+                      "_parent": {
+                        "$ref": "V_BIL_NC"
+                      },
+                      "left": 600,
+                      "top": 338,
+                      "width": 180,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_type": "UMLComponentView",
               "_id": "V_REP",
+              "_parent": {
+                "$ref": "DIAG_COMPONENT"
+              },
               "model": {
                 "$ref": "C_REP"
               },
               "left": 80,
-              "top": 460,
-              "width": 230,
-              "height": 75
+              "top": 465,
+              "width": 250,
+              "height": 75,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "V_REP_NC",
+                  "_parent": {
+                    "$ref": "V_REP"
+                  },
+                  "model": {
+                    "$ref": "C_REP"
+                  },
+                  "left": 100,
+                  "top": 470,
+                  "width": 225,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_REP_ST",
+                      "_parent": {
+                        "$ref": "V_REP_NC"
+                      },
+                      "visible": false,
+                      "left": 100,
+                      "top": 470,
+                      "height": 13
+                    },
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_REP_NM",
+                      "_parent": {
+                        "$ref": "V_REP_NC"
+                      },
+                      "left": 100,
+                      "top": 473,
+                      "width": 220,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_type": "UMLComponentView",
               "_id": "V_BUS",
+              "_parent": {
+                "$ref": "DIAG_COMPONENT"
+              },
               "model": {
                 "$ref": "C_BUS"
               },
-              "left": 450,
-              "top": 460,
-              "width": 220,
-              "height": 75
+              "left": 460,
+              "top": 465,
+              "width": 240,
+              "height": 75,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "V_BUS_NC",
+                  "_parent": {
+                    "$ref": "V_BUS"
+                  },
+                  "model": {
+                    "$ref": "C_BUS"
+                  },
+                  "left": 480,
+                  "top": 470,
+                  "width": 215,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_BUS_ST",
+                      "_parent": {
+                        "$ref": "V_BUS_NC"
+                      },
+                      "visible": false,
+                      "left": 480,
+                      "top": 470,
+                      "height": 13
+                    },
+                    {
+                      "_type": "LabelView",
+                      "_id": "V_BUS_NM",
+                      "_parent": {
+                        "$ref": "V_BUS_NC"
+                      },
+                      "left": 480,
+                      "top": 473,
+                      "width": 210,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
         {
           "_type": "UMLDeploymentDiagram",
           "_id": "DIAG_DEPLOY",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "02. Deployment Diagram (15.000 Concurrent Users)",
           "ownedViews": [
             {
               "_type": "UMLNodeView",
               "_id": "VN_CLI",
+              "_parent": {
+                "$ref": "DIAG_DEPLOY"
+              },
               "model": {
                 "$ref": "N_CLI"
               },
-              "left": 60,
-              "top": 120,
-              "width": 190,
-              "height": 90
+              "left": 50,
+              "top": 140,
+              "width": 200,
+              "height": 90,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "VN_CLI_NC",
+                  "_parent": {
+                    "$ref": "VN_CLI"
+                  },
+                  "model": {
+                    "$ref": "N_CLI"
+                  },
+                  "left": 55,
+                  "top": 150,
+                  "width": 185,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "VN_CLI_NM",
+                      "_parent": {
+                        "$ref": "VN_CLI_NC"
+                      },
+                      "left": 58,
+                      "top": 152,
+                      "width": 180,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_type": "UMLNodeView",
               "_id": "VN_GW",
+              "_parent": {
+                "$ref": "DIAG_DEPLOY"
+              },
               "model": {
                 "$ref": "N_GW"
               },
-              "left": 310,
-              "top": 120,
-              "width": 200,
-              "height": 90
+              "left": 300,
+              "top": 140,
+              "width": 210,
+              "height": 90,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "VN_GW_NC",
+                  "_parent": {
+                    "$ref": "VN_GW"
+                  },
+                  "model": {
+                    "$ref": "N_GW"
+                  },
+                  "left": 305,
+                  "top": 150,
+                  "width": 195,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "VN_GW_NM",
+                      "_parent": {
+                        "$ref": "VN_GW_NC"
+                      },
+                      "left": 308,
+                      "top": 152,
+                      "width": 190,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_type": "UMLNodeView",
               "_id": "VN_APP",
+              "_parent": {
+                "$ref": "DIAG_DEPLOY"
+              },
               "model": {
                 "$ref": "N_APP"
               },
-              "left": 570,
+              "left": 560,
               "top": 60,
-              "width": 220,
-              "height": 95
+              "width": 230,
+              "height": 95,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "VN_APP_NC",
+                  "_parent": {
+                    "$ref": "VN_APP"
+                  },
+                  "model": {
+                    "$ref": "N_APP"
+                  },
+                  "left": 565,
+                  "top": 70,
+                  "width": 215,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "VN_APP_NM",
+                      "_parent": {
+                        "$ref": "VN_APP_NC"
+                      },
+                      "left": 568,
+                      "top": 72,
+                      "width": 210,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_type": "UMLNodeView",
               "_id": "VN_RED",
+              "_parent": {
+                "$ref": "DIAG_DEPLOY"
+              },
               "model": {
                 "$ref": "N_RED"
               },
-              "left": 570,
-              "top": 200,
-              "width": 220,
-              "height": 95
+              "left": 560,
+              "top": 210,
+              "width": 230,
+              "height": 95,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "VN_RED_NC",
+                  "_parent": {
+                    "$ref": "VN_RED"
+                  },
+                  "model": {
+                    "$ref": "N_RED"
+                  },
+                  "left": 565,
+                  "top": 220,
+                  "width": 215,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "VN_RED_NM",
+                      "_parent": {
+                        "$ref": "VN_RED_NC"
+                      },
+                      "left": 568,
+                      "top": 222,
+                      "width": 210,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             },
             {
               "_type": "UMLNodeView",
               "_id": "VN_DB",
+              "_parent": {
+                "$ref": "DIAG_DEPLOY"
+              },
               "model": {
                 "$ref": "N_DB"
               },
-              "left": 850,
-              "top": 120,
-              "width": 210,
-              "height": 100
+              "left": 845,
+              "top": 140,
+              "width": 220,
+              "height": 100,
+              "subViews": [
+                {
+                  "_type": "UMLNameCompartmentView",
+                  "_id": "VN_DB_NC",
+                  "_parent": {
+                    "$ref": "VN_DB"
+                  },
+                  "model": {
+                    "$ref": "N_DB"
+                  },
+                  "left": 850,
+                  "top": 150,
+                  "width": 205,
+                  "height": 25,
+                  "subViews": [
+                    {
+                      "_type": "LabelView",
+                      "_id": "VN_DB_NM",
+                      "_parent": {
+                        "$ref": "VN_DB_NC"
+                      },
+                      "left": 853,
+                      "top": 152,
+                      "width": 200,
+                      "height": 15
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
         {
           "_type": "UMLInterface",
           "_id": "IF_AUTH",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "IAuthVerifier"
         },
         {
           "_type": "UMLInterface",
           "_id": "IF_FAC",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "IKRSFacade"
         },
         {
           "_type": "UMLInterface",
           "_id": "IF_ENR",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "IEnrollmentService"
         },
         {
           "_type": "UMLInterface",
           "_id": "IF_SCH",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "IScheduleQuery"
         },
         {
           "_type": "UMLInterface",
           "_id": "IF_ELIG",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "IEligibilityCache"
         },
         {
           "_type": "UMLInterface",
           "_id": "IF_REPO",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "IKRSRepository"
         },
         {
           "_type": "UMLInterface",
           "_id": "IF_PUB",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "IEventPublisher"
         },
         {
           "_type": "UMLComponent",
           "_id": "C_GW",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "APIGateway",
           "ownedElements": [
             {
               "_type": "UMLDependency",
               "_id": "D_GW_AUTH",
+              "_parent": {
+                "$ref": "C_GW"
+              },
               "name": "Required",
               "source": {
                 "$ref": "C_GW"
@@ -219,6 +759,9 @@
             {
               "_type": "UMLDependency",
               "_id": "D_GW_FAC",
+              "_parent": {
+                "$ref": "C_GW"
+              },
               "name": "Required",
               "source": {
                 "$ref": "C_GW"
@@ -232,11 +775,17 @@
         {
           "_type": "UMLComponent",
           "_id": "C_SSO",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "JWTAuthSSOAdapter",
           "ownedElements": [
             {
               "_type": "UMLInterfaceRealization",
               "_id": "R_SSO",
+              "_parent": {
+                "$ref": "C_SSO"
+              },
               "source": {
                 "$ref": "C_SSO"
               },
@@ -249,12 +798,17 @@
         {
           "_type": "UMLComponent",
           "_id": "C_FAC",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "KRSOrchestrationFacade",
-          "stereotype": "Facade",
           "ownedElements": [
             {
               "_type": "UMLInterfaceRealization",
               "_id": "R_FAC",
+              "_parent": {
+                "$ref": "C_FAC"
+              },
               "source": {
                 "$ref": "C_FAC"
               },
@@ -264,7 +818,10 @@
             },
             {
               "_type": "UMLDependency",
-              "_id": "D_FAC_KRS",
+              "_id": "D_FAC_ENR",
+              "_parent": {
+                "$ref": "C_FAC"
+              },
               "source": {
                 "$ref": "C_FAC"
               },
@@ -275,6 +832,9 @@
             {
               "_type": "UMLDependency",
               "_id": "D_FAC_SCH",
+              "_parent": {
+                "$ref": "C_FAC"
+              },
               "source": {
                 "$ref": "C_FAC"
               },
@@ -285,6 +845,9 @@
             {
               "_type": "UMLDependency",
               "_id": "D_FAC_ELIG",
+              "_parent": {
+                "$ref": "C_FAC"
+              },
               "source": {
                 "$ref": "C_FAC"
               },
@@ -297,12 +860,17 @@
         {
           "_type": "UMLComponent",
           "_id": "C_KRS",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "KRSService",
-          "stereotype": "HighCohesion",
           "ownedElements": [
             {
               "_type": "UMLInterfaceRealization",
               "_id": "R_KRS",
+              "_parent": {
+                "$ref": "C_KRS"
+              },
               "source": {
                 "$ref": "C_KRS"
               },
@@ -313,6 +881,9 @@
             {
               "_type": "UMLDependency",
               "_id": "D_KRS_REP",
+              "_parent": {
+                "$ref": "C_KRS"
+              },
               "source": {
                 "$ref": "C_KRS"
               },
@@ -323,6 +894,9 @@
             {
               "_type": "UMLDependency",
               "_id": "D_KRS_PUB",
+              "_parent": {
+                "$ref": "C_KRS"
+              },
               "source": {
                 "$ref": "C_KRS"
               },
@@ -335,17 +909,35 @@
         {
           "_type": "UMLComponent",
           "_id": "C_SCH",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
           "name": "ScheduleService",
-          "stereotype": "HighCohesion",
           "ownedElements": [
             {
               "_type": "UMLInterfaceRealization",
               "_id": "R_SCH",
+              "_parent": {
+                "$ref": "C_SCH"
+              },
               "source": {
                 "$ref": "C_SCH"
               },
               "target": {
                 "$ref": "IF_SCH"
+              }
+            },
+            {
+              "_type": "UMLDependency",
+              "_id": "D_SCH_REP",
+              "_parent": {
+                "$ref": "C_SCH"
+              },
+              "source": {
+                "$ref": "C_SCH"
+              },
+              "target": {
+                "$ref": "IF_REPO"
               }
             }
           ]
@@ -353,27 +945,22 @@
         {
           "_type": "UMLComponent",
           "_id": "C_BIL",
-          "name": "BillingUKTService",
-          "stereotype": "LowCoupling",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
+          "name": "BillingEligibilityCache",
           "ownedElements": [
             {
               "_type": "UMLInterfaceRealization",
               "_id": "R_BIL",
+              "_parent": {
+                "$ref": "C_BIL"
+              },
               "source": {
                 "$ref": "C_BIL"
               },
               "target": {
                 "$ref": "IF_ELIG"
-              }
-            },
-            {
-              "_type": "UMLDependency",
-              "_id": "D_BIL_PUB",
-              "source": {
-                "$ref": "C_BIL"
-              },
-              "target": {
-                "$ref": "IF_PUB"
               }
             }
           ]
@@ -381,12 +968,17 @@
         {
           "_type": "UMLComponent",
           "_id": "C_REP",
-          "name": "KRSRepository (Atomic Lock)",
-          "stereotype": "InformationHiding",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
+          "name": "KRSRepository (Atomic Lock / SQLite WAL)",
           "ownedElements": [
             {
               "_type": "UMLInterfaceRealization",
               "_id": "R_REP",
+              "_parent": {
+                "$ref": "C_REP"
+              },
               "source": {
                 "$ref": "C_REP"
               },
@@ -399,12 +991,17 @@
         {
           "_type": "UMLComponent",
           "_id": "C_BUS",
-          "name": "DomainEventBus",
-          "stereotype": "Observer",
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
+          "name": "DomainEventBus (Observer)",
           "ownedElements": [
             {
               "_type": "UMLInterfaceRealization",
               "_id": "R_BUS",
+              "_parent": {
+                "$ref": "C_BUS"
+              },
               "source": {
                 "$ref": "C_BUS"
               },
@@ -417,27 +1014,42 @@
         {
           "_type": "UMLNode",
           "_id": "N_CLI",
-          "name": "Client Devices (15.000 Users)"
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
+          "name": "Web & Mobile Clients (15k VU)"
         },
         {
           "_type": "UMLNode",
           "_id": "N_GW",
-          "name": "API Gateway & Load Balancer (JWT)"
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
+          "name": "Load Balancer & API Gateway"
         },
         {
           "_type": "UMLNode",
           "_id": "N_APP",
-          "name": "Auto-Scaling KRS API Cluster"
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
+          "name": "Stateless KRS API Cluster"
         },
         {
           "_type": "UMLNode",
           "_id": "N_RED",
-          "name": "Redis Cache & Distributed Lock"
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
+          "name": "Redis Read-Cache & Event Bus"
         },
         {
           "_type": "UMLNode",
           "_id": "N_DB",
-          "name": "Isolated DB-per-Module (KRS/UKT/Jadwal)"
+          "_parent": {
+            "$ref": "MODEL_MAIN"
+          },
+          "name": "Isolated Databases (KRS / Billing)"
         }
       ]
     }

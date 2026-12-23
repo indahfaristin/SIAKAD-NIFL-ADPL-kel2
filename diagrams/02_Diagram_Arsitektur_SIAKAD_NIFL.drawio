@@ -1,70 +1,207 @@
-<mxfile host="app.diagrams.net" modified="2026-12-06T12:05:00.000Z" agent="SIAKAD NIFL ADPL" version="24.0.0">
+<mxfile host="app.diagrams.net" modified="2026-12-12T12:00:00.000Z" agent="SIAKAD NIFL ADPL Kelompok 2" version="24.7.17" type="device">
   <diagram id="uc-diag" name="01. Use Case Diagram">
-    <mxGraphModel dx="1100" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827">
+    <mxGraphModel dx="1220" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
-        <mxCell id="0"/><mxCell id="1" parent="0"/>
-        <mxCell id="sys" value="Sistem SIAKAD NIFL — Portal Pengisian KRS Serentak (Web &amp; Mobile)" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F8F6FB;strokeColor=#522EB8;fontStyle=1;fontSize=14;" vertex="1" parent="1"><mxGeometry x="220" y="60" width="540" height="460" as="geometry"/></mxCell>
-        <mxCell id="uc1" value="UC-01: Login SSO (OAuth2/JWT)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#522EB8;fontStyle=1;" vertex="1" parent="sys"><mxGeometry x="60" y="50" width="210" height="55" as="geometry"/></mxCell>
-        <mxCell id="uc2" value="UC-02: Cek Status Aktif UKT (Cache)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF5D6;strokeColor=#FFC21F;fontStyle=1;" vertex="1" parent="sys"><mxGeometry x="290" y="120" width="220" height="55" as="geometry"/></mxCell>
-        <mxCell id="uc3" value="UC-03: Lihat Katalog &amp; Sisa Kuota" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A638EB;fontStyle=1;" vertex="1" parent="sys"><mxGeometry x="60" y="135" width="200" height="55" as="geometry"/></mxCell>
-        <mxCell id="uc4" value="UC-04: Ambil / Batal Kelas KRS" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFE4E8;strokeColor=#F02E47;fontStyle=1;" vertex="1" parent="sys"><mxGeometry x="60" y="225" width="200" height="60" as="geometry"/></mxCell>
-        <mxCell id="uc5" value="UC-05: Validasi Kuota Atomik &amp; Bentrok" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFE4E8;strokeColor=#BE123C;fontStyle=1;" vertex="1" parent="sys"><mxGeometry x="290" y="230" width="220" height="55" as="geometry"/></mxCell>
-        <mxCell id="uc6" value="UC-06: Review &amp; Validasi PA (APPROVED)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontStyle=1;" vertex="1" parent="sys"><mxGeometry x="60" y="330" width="220" height="55" as="geometry"/></mxCell>
-        <mxCell id="uc7" value="UC-07: Cetak Kartu KRS Ber-QR" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#522EB8;fontStyle=1;" vertex="1" parent="sys"><mxGeometry x="300" y="330" width="200" height="55" as="geometry"/></mxCell>
-        <mxCell id="a1" value="Mahasiswa" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#F02E47;strokeColor=#BE123C;" vertex="1" parent="1"><mxGeometry x="80" y="170" width="40" height="80" as="geometry"/></mxCell>
-        <mxCell id="a2" value="Dosen PA" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#522EB8;strokeColor=#171124;" vertex="1" parent="1"><mxGeometry x="80" y="370" width="40" height="80" as="geometry"/></mxCell>
-        <mxCell id="a3" value="SSO IdP (JWT)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#A638EB;strokeColor=#522EB8;" vertex="1" parent="1"><mxGeometry x="850" y="100" width="40" height="80" as="geometry"/></mxCell>
-        <mxCell id="a4" value="Billing UKT (Event)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#FFC21F;strokeColor=#B47B00;" vertex="1" parent="1"><mxGeometry x="850" y="240" width="40" height="80" as="geometry"/></mxCell>
-        <mxCell id="e1" edge="1" parent="1" source="a1" target="uc1"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e2" edge="1" parent="1" source="a1" target="uc3"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e3" edge="1" parent="1" source="a1" target="uc4"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e4" edge="1" parent="1" source="a2" target="uc6"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e5" value="&lt;&lt;include&gt;&gt;" style="dashed=1;endArrow=open;" edge="1" parent="sys" source="uc4" target="uc2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e6" value="&lt;&lt;include&gt;&gt;" style="dashed=1;endArrow=open;" edge="1" parent="sys" source="uc4" target="uc5"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e7" value="&lt;&lt;extend&gt;&gt;" style="dashed=1;endArrow=open;" edge="1" parent="sys" source="uc7" target="uc6"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e8" edge="1" parent="1" source="uc1" target="a3"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="e9" value="UKTPaidEvent" style="dashed=1;" edge="1" parent="1" source="a4" target="uc2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title_uc" value="Use Case Diagram — SIAKAD NIFL (Portal Pengisian KRS Serentak Multi-Platform)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=16;fontStyle=1;fontColor=#1E1B2E;" vertex="1" parent="1">
+          <mxGeometry x="160" y="20" width="760" height="35" as="geometry"/>
+        </mxCell>
+        <mxCell id="sys" value="Sistem SIAKAD NIFL — Web Desktop &amp; Mobile App" style="swimlane;whiteSpace=wrap;html=1;fillColor=#F8F9FA;strokeColor=#2F5597;strokeWidth=2;fontStyle=1;fontSize=13;startSize=32;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="70" width="600" height="500" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc1" value="UC-01: Login SSO&#10;(PBKDF2 + OAuth2/JWT)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8EEF7;strokeColor=#2F5597;fontStyle=1;fontSize=11;" vertex="1" parent="sys">
+          <mxGeometry x="45" y="55" width="215" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc2" value="UC-02: Cek Status Aktif UKT&#10;(Eligibility Cache)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#B47B00;fontStyle=1;fontSize=11;" vertex="1" parent="sys">
+          <mxGeometry x="335" y="135" width="225" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc3" value="UC-03: Lihat Katalog &amp; Sisa Kuota&#10;(Read-Cache)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2F5597;fontStyle=1;fontSize=11;" vertex="1" parent="sys">
+          <mxGeometry x="45" y="150" width="215" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc4" value="UC-04: Ambil / Batal Kelas KRS" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FDE8E8;strokeColor=#C00000;fontStyle=1;fontSize=11;" vertex="1" parent="sys">
+          <mxGeometry x="45" y="250" width="215" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc5" value="UC-05: Lock Kuota Atomik&#10;&amp; Cek Bentrok Jadwal / SKS" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FDE8E8;strokeColor=#991B1B;fontStyle=1;fontSize=11;" vertex="1" parent="sys">
+          <mxGeometry x="335" y="250" width="225" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc6" value="UC-06: Review &amp; Validasi PA&#10;(APPROVED / Revisi)" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E6F4EA;strokeColor=#15803D;fontStyle=1;fontSize=11;" vertex="1" parent="sys">
+          <mxGeometry x="45" y="365" width="215" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="uc7" value="UC-07: Cetak Kartu KRS&#10;Resmi Ber-QR Verifikasi" style="ellipse;whiteSpace=wrap;html=1;fillColor=#E8EEF7;strokeColor=#2F5597;fontStyle=1;fontSize=11;" vertex="1" parent="sys">
+          <mxGeometry x="335" y="365" width="225" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="a1" value="Mahasiswa&#10;(Web &amp; Mobile)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#E8EEF7;strokeColor=#2F5597;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="80" y="185" width="40" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="Dosen PA&#10;(Pembimbing)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#E6F4EA;strokeColor=#15803D;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="80" y="425" width="40" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" value="SSO IdP&#10;(OAuth2 / JWT)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#F3E8FF;strokeColor=#6B21A8;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="910" y="115" width="40" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="a4" value="Billing UKT&#10;(Event Asinkron)" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;fillColor=#FFF4D6;strokeColor=#B47B00;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="910" y="265" width="40" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" style="endArrow=none;html=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="a1" target="uc1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="endArrow=none;html=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="a1" target="uc3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="endArrow=none;html=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="a1" target="uc4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="endArrow=none;html=1;strokeColor=#333333;strokeWidth=1.5;" edge="1" parent="1" source="a2" target="uc6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="dashed=1;endArrow=open;html=1;strokeColor=#B47B00;fontSize=10;fontStyle=1;" edge="1" parent="sys" source="uc4" target="uc2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" value="&amp;lt;&amp;lt;include&amp;gt;&amp;gt;" style="dashed=1;endArrow=open;html=1;strokeColor=#991B1B;fontSize=10;fontStyle=1;" edge="1" parent="sys" source="uc4" target="uc5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="&amp;lt;&amp;lt;extend&amp;gt;&amp;gt;" style="dashed=1;endArrow=open;html=1;strokeColor=#2F5597;fontSize=10;fontStyle=1;" edge="1" parent="sys" source="uc7" target="uc6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" value="Verify JWT" style="dashed=1;endArrow=open;html=1;strokeColor=#6B21A8;fontSize=10;" edge="1" parent="1" source="uc1" target="a3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" value="UKTPaidEvent" style="dashed=1;endArrow=open;html=1;strokeColor=#B47B00;fontSize=10;fontStyle=1;" edge="1" parent="1" source="a4" target="uc2"><mxGeometry relative="1" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
+
   <diagram id="comp-diag" name="02. Component Diagram (IEEE 42010)">
-    <mxGraphModel dx="1100" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827">
+    <mxGraphModel dx="1220" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
-        <mxCell id="0"/><mxCell id="1" parent="0"/>
-        <mxCell id="c1" value="&lt;&lt;component&gt;&gt;&#10;Web &amp; Mobile Clients&#10;(40 Screens)" style="shape=component;align=center;fillColor=#F8F6FB;strokeColor=#522EB8;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="60" y="60" width="190" height="75" as="geometry"/></mxCell>
-        <mxCell id="c2" value="&lt;&lt;component&gt;&gt;&#10;API Gateway &amp; Rate Limiter&#10;Provided: IRESTEndpoint" style="shape=component;align=center;fillColor=#EDE9FE;strokeColor=#522EB8;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="330" y="60" width="220" height="75" as="geometry"/></mxCell>
-        <mxCell id="c3" value="&lt;&lt;component&gt;&gt;&#10;JWTAuthSSOAdapter&#10;Provided: IAuthVerifier" style="shape=component;align=center;fillColor=#F3E8FF;strokeColor=#A638EB;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="640" y="60" width="210" height="75" as="geometry"/></mxCell>
-        <mxCell id="c4" value="&lt;&lt;component / Facade&gt;&gt;&#10;KRSOrchestrationFacade&#10;Provided: IKRSFacade" style="shape=component;align=center;fillColor=#FFE4E8;strokeColor=#F02E47;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="330" y="195" width="220" height="80" as="geometry"/></mxCell>
-        <mxCell id="c5" value="&lt;&lt;component&gt;&gt;&#10;ScheduleService&#10;Provided: IScheduleQuery" style="shape=component;align=center;fillColor=#FFFFFF;strokeColor=#522EB8;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="60" y="340" width="200" height="75" as="geometry"/></mxCell>
-        <mxCell id="c6" value="&lt;&lt;component&gt;&gt;&#10;KRSService&#10;Provided: IEnrollmentService" style="shape=component;align=center;fillColor=#FFE4E8;strokeColor=#BE123C;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="330" y="340" width="220" height="75" as="geometry"/></mxCell>
-        <mxCell id="c7" value="&lt;&lt;component&gt;&gt;&#10;BillingUKTService &amp; Cache&#10;Provided: IEligibilityCache" style="shape=component;align=center;fillColor=#FFF5D6;strokeColor=#FFC21F;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="640" y="340" width="210" height="75" as="geometry"/></mxCell>
-        <mxCell id="c8" value="&lt;&lt;component / Info Hiding&gt;&gt;&#10;KRSRepository (Atomic Lock / SQLite)&#10;Provided: IKRSRepository" style="shape=component;align=center;fillColor=#DCFCE7;strokeColor=#15803D;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="150" y="485" width="280" height="80" as="geometry"/></mxCell>
-        <mxCell id="c9" value="&lt;&lt;component / Observer&gt;&gt;&#10;DomainEventBus&#10;Provided: IEventPublisher / IEventSubscriber" style="shape=component;align=center;fillColor=#F3E8FF;strokeColor=#A638EB;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="520" y="485" width="280" height="80" as="geometry"/></mxCell>
-        <mxCell id="l1" value="HTTPS + JWT" edge="1" parent="1" source="c1" target="c2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="l2" value="Req: IAuthVerifier" style="dashed=1;" edge="1" parent="1" source="c2" target="c3"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="l3" value="Req: IKRSFacade" edge="1" parent="1" source="c2" target="c4"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="l4" value="Req: IScheduleQuery" edge="1" parent="1" source="c4" target="c5"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="l5" value="Req: IEnrollmentService" edge="1" parent="1" source="c4" target="c6"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="l6" value="Req: IEligibilityCache" edge="1" parent="1" source="c4" target="c7"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="l7" value="Req: IKRSRepository" edge="1" parent="1" source="c6" target="c8"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="l8" value="Publish KRSEnrolled" style="dashed=1;" edge="1" parent="1" source="c6" target="c9"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="l9" value="Publish UKTPaidEvent" style="dashed=1;" edge="1" parent="1" source="c7" target="c9"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title_comp" value="IEEE 42010 Logical Component Diagram — SIAKAD NIFL (Provided &amp; Required Interfaces + 3 Pilar Parnas)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=15;fontStyle=1;fontColor=#1E1B2E;" vertex="1" parent="1">
+          <mxGeometry x="80" y="15" width="960" height="35" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c1" value="&amp;lt;&amp;lt;component&amp;gt;&amp;gt;&#10;Web &amp; Mobile Clients&#10;(40 Layar Figma / SPA Web)" style="shape=component;align=center;whiteSpace=wrap;html=1;fillColor=#F8F9FA;strokeColor=#2F5597;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="75" width="210" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="c2" value="&amp;lt;&amp;lt;component&amp;gt;&amp;gt;&#10;API Server &amp; Gateway&#10;(api/server.py)&#10;Provided: IRESTEndpoint" style="shape=component;align=center;whiteSpace=wrap;html=1;fillColor=#E8EEF7;strokeColor=#2F5597;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="370" y="75" width="250" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="c3" value="&amp;lt;&amp;lt;component / Adapter&amp;gt;&amp;gt;&#10;JWTAuthSSOAdapter&#10;(middleware/auth_sso.py)&#10;Provided: IAuthVerifier" style="shape=component;align=center;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#6B21A8;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="760" y="75" width="250" height="80" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c4" value="&amp;lt;&amp;lt;component / Facade Pattern&amp;gt;&amp;gt;&#10;KRSOrchestrationFacade&#10;(facade/krs_facade.py)&#10;Provided: IKRSFacade" style="shape=component;align=center;whiteSpace=wrap;html=1;fillColor=#FDE8E8;strokeColor=#C00000;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="355" y="215" width="280" height="85" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c5" value="&amp;lt;&amp;lt;component / Read-Cache&amp;gt;&amp;gt;&#10;ScheduleService&#10;(domain/services.py)&#10;Provided: IScheduleQuery" style="shape=component;align=center;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2F5597;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="365" width="240" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="c6" value="&amp;lt;&amp;lt;component / High Cohesion&amp;gt;&amp;gt;&#10;KRSService&#10;(domain/services.py)&#10;Provided: IEnrollmentService" style="shape=component;align=center;whiteSpace=wrap;html=1;fillColor=#FDE8E8;strokeColor=#991B1B;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="375" y="365" width="240" height="85" as="geometry"/>
+        </mxCell>
+        <mxCell id="c7" value="&amp;lt;&amp;lt;component / Projection&amp;gt;&amp;gt;&#10;BillingEligibilityCache&#10;(domain/services.py)&#10;Provided: IEligibilityCache" style="shape=component;align=center;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#B47B00;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="710" y="365" width="240" height="85" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c8" value="&amp;lt;&amp;lt;component / Information Hiding&amp;gt;&amp;gt;&#10;KRSRepository (InMemory Lock &amp; SQLite WAL)&#10;(repository/krs_repository.py)&#10;Provided: IKRSRepository" style="shape=component;align=center;whiteSpace=wrap;html=1;fillColor=#E6F4EA;strokeColor=#15803D;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="120" y="520" width="350" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="c9" value="&amp;lt;&amp;lt;component / Observer Pattern&amp;gt;&amp;gt;&#10;DomainEventBus (Low Coupling)&#10;(observer/event_bus.py)&#10;Provided: IEventPublisher / IEventSubscriber" style="shape=component;align=center;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#6B21A8;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="600" y="520" width="350" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="l1" value="HTTPS + JWT" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2F5597;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c1" target="c2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="l2" value="Req: IAuthVerifier" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#6B21A8;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c2" target="c3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="l3" value="Req: IKRSFacade" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C00000;fontSize=10;fontStyle=1;" edge="1" parent="1" source="c2" target="c4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="l4" value="Req: IScheduleQuery" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2F5597;fontSize=10;" edge="1" parent="1" source="c4" target="c5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="l5" value="Req: IEnrollmentService" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#991B1B;fontSize=10;" edge="1" parent="1" source="c4" target="c6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="l6" value="Req: IEligibilityCache" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B47B00;fontSize=10;" edge="1" parent="1" source="c4" target="c7"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="l7a" value="Req: IKRSRepository" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#15803D;fontSize=10;" edge="1" parent="1" source="c5" target="c8"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="l7" value="Req: IKRSRepository" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#15803D;fontSize=10;" edge="1" parent="1" source="c6" target="c8"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="l8" value="Publish KRSEnrolled / Approved" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#6B21A8;fontSize=10;" edge="1" parent="1" source="c6" target="c9"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="l9" value="Subscribe UKTPaidEvent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#B47B00;fontSize=10;" edge="1" parent="1" source="c9" target="c7"><mxGeometry relative="1" as="geometry"/></mxCell>
       </root>
     </mxGraphModel>
   </diagram>
+
   <diagram id="dep-diag" name="03. Deployment Diagram (15k Users)">
-    <mxGraphModel dx="1100" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827">
+    <mxGraphModel dx="1220" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
       <root>
-        <mxCell id="0"/><mxCell id="1" parent="0"/>
-        <mxCell id="n1" value="&lt;&lt;device&gt;&gt;&#10;15.000 Concurrent Clients&#10;(Web Desktop &amp; Mobile App)" style="shape=cube;whiteSpace=wrap;html=1;fillColor=#F8F6FB;strokeColor=#522EB8;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="160" width="200" height="120" as="geometry"/></mxCell>
-        <mxCell id="n2" value="&lt;&lt;node&gt;&gt;&#10;Load Balancer &amp; API Gateway&#10;(Nginx / Kong + JWT Verify)" style="shape=cube;whiteSpace=wrap;html=1;fillColor=#FFE4E8;strokeColor=#F02E47;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="300" y="160" width="210" height="120" as="geometry"/></mxCell>
-        <mxCell id="n3" value="&lt;&lt;node&gt;&gt;&#10;Stateless KRS API Cluster (Auto-Scale xN)&#10;(FastAPI / Asyncio + Facade + Repo)" style="shape=cube;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#522EB8;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="570" y="80" width="240" height="115" as="geometry"/></mxCell>
-        <mxCell id="n4" value="&lt;&lt;node&gt;&gt;&#10;Redis Read-Cache &amp; Lock Cluster&#10;(80% Catalog Reads + Eligibility)" style="shape=cube;whiteSpace=wrap;html=1;fillColor=#FFF5D6;strokeColor=#FFC21F;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="570" y="250" width="240" height="115" as="geometry"/></mxCell>
-        <mxCell id="n5" value="&lt;&lt;database&gt;&gt;&#10;Isolated DB-per-Module&#10;(DB KRS | DB Jadwal | DB UKT)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#15803D;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="880" y="145" width="210" height="145" as="geometry"/></mxCell>
-        <mxCell id="d1" value="HTTPS" edge="1" parent="1" source="n1" target="n2"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="d2" value="Route" edge="1" parent="1" source="n2" target="n3"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="d3" value="Cache / Atomic Lock" edge="1" parent="1" source="n3" target="n4"><mxGeometry relative="1" as="geometry"/></mxCell>
-        <mxCell id="d4" value="Atomic SQL Update" edge="1" parent="1" source="n3" target="n5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title_dep" value="IEEE 42010 Deployment Diagram — Target 15.000 Concurrent Users &amp; &gt;= 300 RPS" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=15;fontStyle=1;fontColor=#1E1B2E;" vertex="1" parent="1">
+          <mxGeometry x="120" y="20" width="880" height="35" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="n1" value="&amp;lt;&amp;lt;device&amp;gt;&amp;gt;&#10;15.000 Concurrent Clients&#10;(Web Desktop &amp; Mobile App)" style="shape=cube;whiteSpace=wrap;html=1;fillColor=#F8F9FA;strokeColor=#2F5597;strokeWidth=1.5;fontStyle=1;fontSize=11;size=14;" vertex="1" parent="1">
+          <mxGeometry x="30" y="190" width="210" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="n2" value="&amp;lt;&amp;lt;node&amp;gt;&amp;gt;&#10;Load Balancer &amp; API Gateway&#10;(Nginx / Kong + JWT Verify)" style="shape=cube;whiteSpace=wrap;html=1;fillColor=#FDE8E8;strokeColor=#C00000;strokeWidth=1.5;fontStyle=1;fontSize=11;size=14;" vertex="1" parent="1">
+          <mxGeometry x="295" y="190" width="220" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="n3" value="&amp;lt;&amp;lt;node&amp;gt;&amp;gt;&#10;Stateless KRS API Cluster (xN)&#10;(FastAPI / Async HTTP + Facade)" style="shape=cube;whiteSpace=wrap;html=1;fillColor=#E8EEF7;strokeColor=#2F5597;strokeWidth=1.5;fontStyle=1;fontSize=11;size=14;" vertex="1" parent="1">
+          <mxGeometry x="580" y="80" width="250" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="n4" value="&amp;lt;&amp;lt;node&amp;gt;&amp;gt;&#10;Redis Read-Cache Cluster&#10;(80% Catalog Reads + Eligibility)" style="shape=cube;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#B47B00;strokeWidth=1.5;fontStyle=1;fontSize=11;size=14;" vertex="1" parent="1">
+          <mxGeometry x="450" y="345" width="230" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="n6" value="&amp;lt;&amp;lt;node&amp;gt;&amp;gt;&#10;Message Broker (Event Bus)&#10;(Async UKTPaid / KRSEnrolled)" style="shape=cube;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#6B21A8;strokeWidth=1.5;fontStyle=1;fontSize=11;size=14;" vertex="1" parent="1">
+          <mxGeometry x="720" y="345" width="230" height="105" as="geometry"/>
+        </mxCell>
+        <mxCell id="n5" value="&amp;lt;&amp;lt;database&amp;gt;&amp;gt;&#10;DB Akademik / KRS&#10;(SQLite WAL / PostgreSQL&#10;Atomic Row Update)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#E6F4EA;strokeColor=#15803D;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="930" y="70" width="205" height="135" as="geometry"/>
+        </mxCell>
+        <mxCell id="n7" value="&amp;lt;&amp;lt;database&amp;gt;&amp;gt;&#10;DB Billing UKT &amp; Jadwal&#10;(Terisolasi — Parnas&#10;Zero Shared DB)" style="shape=cylinder3;whiteSpace=wrap;html=1;fillColor=#FFF4D6;strokeColor=#B47B00;strokeWidth=1.5;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="990" y="330" width="170" height="135" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="d1" value="HTTPS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#2F5597;fontSize=10;fontStyle=1;" edge="1" parent="1" source="n1" target="n2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d2" value="Route" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#C00000;fontSize=10;fontStyle=1;" edge="1" parent="1" source="n2" target="n3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d3" value="Cache R/W" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B47B00;fontSize=10;" edge="1" parent="1" source="n3" target="n4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d4" value="Atomic SQL TX" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#15803D;fontSize=10;fontStyle=1;" edge="1" parent="1" source="n3" target="n5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d5" value="Publish Event" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#6B21A8;fontSize=10;" edge="1" parent="1" source="n3" target="n6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="d6" value="Async Sync" style="edgeStyle=orthogonalEdgeStyle;rounded=1;dashed=1;html=1;strokeColor=#B47B00;fontSize=10;fontStyle=1;" edge="1" parent="1" source="n7" target="n6"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="seq-diag" name="04. Sequence Diagram (Anti-Race)">
+    <mxGraphModel dx="1220" dy="760" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title_seq" value="Sequence Diagram — Alur Pengisian KRS Anti-Race Condition (JWT + Cache + Atomic Lock + Observer)" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;fontSize=15;fontStyle=1;fontColor=#1E1B2E;" vertex="1" parent="1">
+          <mxGeometry x="80" y="20" width="980" height="35" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="s1" value="Mahasiswa" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#E8EEF7;strokeColor=#2F5597;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="50" y="75" width="120" height="500" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2" value="API Server&#10;(JWT Guard)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#F3E8FF;strokeColor=#6B21A8;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="220" y="75" width="130" height="500" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3" value="KRSFacade" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#FDE8E8;strokeColor=#C00000;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="400" y="75" width="130" height="500" as="geometry"/>
+        </mxCell>
+        <mxCell id="s4" value="KRSService &amp;&#10;Schedule" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#FFF4D6;strokeColor=#B47B00;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="580" y="75" width="130" height="500" as="geometry"/>
+        </mxCell>
+        <mxCell id="s5" value="IKRSRepository&#10;(Atomic Lock)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#E6F4EA;strokeColor=#15803D;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="760" y="75" width="140" height="500" as="geometry"/>
+        </mxCell>
+        <mxCell id="s6" value="DomainEventBus&#10;(Observer)" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;collapsible=0;recursiveResize=0;outlineConnect=0;fillColor=#F3E8FF;strokeColor=#6B21A8;fontStyle=1;size=42;" vertex="1" parent="1">
+          <mxGeometry x="950" y="75" width="140" height="500" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="m1" value="1. POST /api/v1/krs/enroll (Bearer JWT)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#2F5597;fontSize=10;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="110" y="155" as="sourcePoint"/><mxPoint x="285" y="155" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="2. verify_token(JWT) -&gt; enroll_class()" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#6B21A8;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="285" y="205" as="sourcePoint"/><mxPoint x="465" y="205" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="3. Cek UKT Cache + Bentrok Jadwal + SKS" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#C00000;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="465" y="260" as="sourcePoint"/><mxPoint x="645" y="260" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m4" value="4. atomic_reserve_seat(student, class_id)" style="html=1;verticalAlign=bottom;endArrow=block;strokeColor=#15803D;fontSize=10;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="645" y="315" as="sourcePoint"/><mxPoint x="830" y="315" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="5. OK (1 row updated) / ConflictError (409)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#15803D;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="830" y="370" as="sourcePoint"/><mxPoint x="645" y="370" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m6" value="6. publish(KRSEnrolledEvent) -&gt; Invalidate Cache" style="html=1;verticalAlign=bottom;endArrow=block;dashed=1;strokeColor=#6B21A8;fontSize=10;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="645" y="430" as="sourcePoint"/><mxPoint x="1020" y="430" as="targetPoint"/></mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="7. HTTP 201 Created / HTTP 409 Conflict (Kuota Penuh)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;strokeColor=#2F5597;fontSize=10;fontStyle=1;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry"><mxPoint x="465" y="495" as="sourcePoint"/><mxPoint x="110" y="495" as="targetPoint"/></mxGeometry>
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
